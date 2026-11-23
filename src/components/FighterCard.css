@@ -219,7 +219,7 @@
 }
 
 /* ---------- Carta con cornice ufficiale (rarità) ----------
- * Proporzioni e posizioni misurate sulla cornice di 412×669 px (public/images/home/cornice-*.webp).
+ * Proporzioni e posizioni misurate sulla cornice di 412×669 px (public/images/cards/cornici/layout-*.webp).
  * Ogni elemento è posizionato in percentuale, quindi la carta scala con la larghezza del contenitore.
  */
 .fighter-card--framed {

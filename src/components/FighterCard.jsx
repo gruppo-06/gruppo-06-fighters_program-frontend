@@ -14,11 +14,11 @@ const STATS = [
 const FRAMED_RARITIES = new Set(['comune', 'rara', 'epica', 'leggendaria']);
 
 const FACTION_EMBLEMS = {
-  Africana: 'emblema-africana',
-  Eurasiatica: 'emblema-euroasiatica',
-  Euroatlantica: 'emblema-euroatlantica',
-  'Indo-Pacifica': 'emblema-indo-pacifica',
-  Panamericana: 'emblema-indoamericana',
+  Africana: 'africana',
+  Eurasiatica: 'euroasiatica',
+  Euroatlantica: 'euroatlantica',
+  'Indo-Pacifica': 'indopacifica',
+  Panamericana: 'indoamericana',
 };
 
 const CLASS_ICONS = {
@@ -92,11 +92,15 @@ function FramedCard({ fighter, owned, className }) {
           <Icon name="image" size={24} className="fighter-card__placeholder" />
         )}
       </div>
-      <img className="fighter-card__frame" src={`/images/home/cornice-${rarity}.webp`} alt="" />
+      <img
+        className="fighter-card__frame"
+        src={`/images/cards/cornici/layout-${rarity}.webp`}
+        alt=""
+      />
       {emblem && (
         <img
           className="fighter-card__emblem"
-          src={`/images/home/${emblem}.webp`}
+          src={`/images/cards/fazioni/${emblem}.webp`}
           alt={faction}
           title={faction}
         />

@@ -13,7 +13,8 @@ export const NEW_DECK_ID = 'nuovo';
 
 export const DECK_SIZE = 10;
 export const MAX_POWER = 18;
-export const MAX_COPIES = 2;
+/** Ogni carta si possiede una sola volta, quindi entra nel mazzo una volta sola. */
+export const MAX_COPIES = 1;
 export const MAX_EPIC = 2;
 export const MAX_LEGENDARY = 1;
 
@@ -131,7 +132,7 @@ export function addBlockReason(card, inDeck, summary) {
     if (owned < copyLimit(card)) {
       return owned === 1 ? 'Hai 1 sola copia' : `Hai solo ${owned} copie`;
     }
-    return isLegendary(card) ? `Max ${MAX_LEGENDARY} leggendaria` : `Max ${MAX_COPIES} copie`;
+    return 'Già nel mazzo';
   }
   if (isLegendary(card) && summary.legendaries >= MAX_LEGENDARY) {
     return `Max ${MAX_LEGENDARY} leggendaria`;

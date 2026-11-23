@@ -202,7 +202,7 @@ function DeckList({
         {title}
       </h3>
       <ul className="deck-list" role="list">
-        {entries.map(({ card, count }) => {
+        {entries.map(({ card }) => {
           const blockReason = getBlockReason(card);
           const meta = [card.region, card.role, isLegendary(card) && 'abilità unica']
             .filter(Boolean)
@@ -234,10 +234,8 @@ function DeckList({
                   <Icon name="minus" size={16} />
                 </button>
                 <span className="deck-stepper__count">
-                  <span aria-hidden="true">×{count}</span>
-                  <span className="visually-hidden">
-                    {count} {count === 1 ? 'copia' : 'copie'}
-                  </span>
+                  <span className="visually-hidden">Nel mazzo</span>
+                  <Icon name="check" size={14} />
                 </span>
                 <button
                   type="button"

@@ -34,10 +34,6 @@ const SORTERS = {
       RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity] || a.number.localeCompare(b.number),
   },
   nome: { label: 'Nome', compare: (a, b) => a.name.localeCompare(b.name, 'it') },
-  copie: {
-    label: 'Copie possedute',
-    compare: (a, b) => b.copies - a.copies || a.number.localeCompare(b.number),
-  },
   attacco: {
     label: 'Attacco',
     compare: (a, b) => b.stats.atk - a.stats.atk || a.number.localeCompare(b.number),
@@ -198,12 +194,7 @@ export default function Collezione() {
                   />
                 </div>
                 {card.owned ? (
-                  <Tag tone="outline">
-                    <span aria-hidden="true">× {card.copies}</span>
-                    <span className="visually-hidden">
-                      {card.copies} {card.copies === 1 ? 'copia' : 'copie'}
-                    </span>
-                  </Tag>
+                  <Tag tone="outline">Posseduta</Tag>
                 ) : (
                   <p className="collection-cell__missing">Non posseduta</p>
                 )}

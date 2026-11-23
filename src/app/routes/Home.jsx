@@ -1,10 +1,12 @@
 /** Home dell'area giocatore: si arriva qui dopo l'accesso, con la partita a un clic. */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import FighterCard from '../../components/FighterCard.jsx';
 import Icon from '../../components/Icon.jsx';
 import Tag from '../../components/Tag.jsx';
 import { ApiError, api } from '../../services/api.js';
 import { currentPlayer, notifyCreditsChanged, onCreditsChanged } from '../../services/auth.js';
+import { toFighter } from '../../services/cards.js';
 import './Home.css';
 
 const RESULTS = {
@@ -15,6 +17,16 @@ const RESULTS = {
 
 const credits = new Intl.NumberFormat('it-IT');
 const dateFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'short' });
+
+const RARITY_RANK = { Leggendaria: 0, Epica: 1, Rara: 2, Comune: 3 };
+const SHOWCASE_SIZE = 7;
+
+/** Le carte migliori della collezione, dalla rarità più alta. */
+const showcase = (cards) =>
+  [...cards]
+    .sort((a, b) => RARITY_RANK[a.rarity] - RARITY_RANK[b.rarity] || a.code.localeCompare(b.code))
+    .slice(0, SHOWCASE_SIZE)
+    .map(toFighter);
 
 const newestFirst = (decks) => [...decks].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
@@ -33,6 +45,7 @@ export default function Home() {
   const [daily, setDaily] = useState(null);
   const [matches, setMatches] = useState([]);
   const [requests, setRequests] = useState(0);
+  const [fighters, setFighters] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -61,6 +74,10 @@ export default function Home() {
     api
       .get('/matches/history?size=3')
       .then((page) => setMatches(page.content))
+      .catch(() => {});
+    api
+      .get('/me/collection?size=200')
+      .then((page) => setFighters(showcase(page.content)))
       .catch(() => {});
     api
       .get('/me/friends/requests')
@@ -97,7 +114,10 @@ export default function Home() {
     <div className="container player-home">
       <header className="player-home__welcome">
         <p className="eyebrow">Area giocatore</p>
-        <h1 className="player-home__title">{player ? `Ciao, ${player.nickname}` : 'Bentornato'}</h1>
+        <h1 className="player-home__title">
+          {player ? `Ciao, ${player.nickname}.` : 'Bentornato.'}
+          <span className="player-home__title-accent">Pronto a combattere?</span>
+        </h1>
         {player && (
           <p className="player-home__balance">
             <Icon name="credits" size={18} /> {credits.format(player.balance)} crediti
@@ -106,6 +126,7 @@ export default function Home() {
       </header>
 
       <section className="player-home__play" aria-labelledby="play-title">
+        <img className="player-home__play-art" src="/images/home/sfida-i-giocatori.webp" alt="" />
         <div>
           <h2 id="play-title" className="player-home__play-title">
             Gioca subito
@@ -155,6 +176,7 @@ export default function Home() {
 
       <div className="player-home__grid">
         <section className="player-home__card" aria-labelledby="daily-title">
+          <img className="player-home__card-art" src="/images/home/sblocca-trofei.webp" alt="" />
           <h2 id="daily-title" className="player-home__card-title">
             Bonus giornaliero
           </h2>
@@ -179,6 +201,11 @@ export default function Home() {
         </section>
 
         <section className="player-home__card" aria-labelledby="recent-title">
+          <img
+            className="player-home__card-art"
+            src="/images/home/componi-il-tuo-mazzo.webp"
+            alt=""
+          />
           <h2 id="recent-title" className="player-home__card-title">
             Ultime partite
           </h2>
@@ -204,6 +231,7 @@ export default function Home() {
         </section>
 
         <section className="player-home__card" aria-labelledby="friends-title">
+          <img className="player-home__card-art" src="/images/home/scambia-carte.webp" alt="" />
           <h2 id="friends-title" className="player-home__card-title">
             Amici
           </h2>
@@ -217,6 +245,28 @@ export default function Home() {
           </Link>
         </section>
       </div>
+
+      {fighters.length > 0 && (
+        <section className="player-home__fighters" aria-labelledby="fighters-title">
+          <header className="player-home__fighters-header">
+            <p className="eyebrow">La tua collezione</p>
+            <h2 id="fighters-title" className="player-home__fighters-title">
+              I tuoi fighter migliori
+            </h2>
+          </header>
+          <ul className="player-home__fan" role="list">
+            {fighters.map((fighter, index) => (
+              <li key={fighter.number} style={{ '--offset': index - (fighters.length - 1) / 2 }}>
+                <FighterCard fighter={fighter} />
+              </li>
+            ))}
+          </ul>
+          <Link className="button button--secondary" to="/collezione">
+            Vai alla collezione
+            <Icon name="arrow-right" size={16} />
+          </Link>
+        </section>
+      )}
     </div>
   );
 }

@@ -1,7 +1,27 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import UserMenu from '../../components/UserMenu.jsx';
 import './AppLayout.css';
+
+/** Illustrazione di sfondo in cima a ogni pagina, come l'hero del sito pubblico. */
+const BACKDROPS = {
+  '': 'hero',
+  negozio: 'apri-pacchetti',
+  skin: 'apri-pacchetti',
+  collezione: 'hero',
+  mazzi: 'componi-il-tuo-mazzo',
+  sfide: 'sfida-i-giocatori',
+  amici: 'sfida-i-giocatori',
+  scambi: 'scambia-carte',
+  trofei: 'sblocca-trofei',
+  pass: 'sblocca-trofei',
+};
+
+function backdropFor(pathname) {
+  const section = pathname.split('/')[1] ?? '';
+  const image = BACKDROPS[section];
+  return image ? `/images/home/${image}.webp` : null;
+}
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
@@ -22,6 +42,7 @@ const NAV_LINKS = [
  * Ogni rotta gestisce da sé il proprio .container e le spaziature verticali.
  */
 export default function AppLayout() {
+  const backdrop = backdropFor(useLocation().pathname);
   return (
     <>
       <header className="site-header">
@@ -56,6 +77,13 @@ export default function AppLayout() {
       </header>
 
       <main className="app-main">
+        {backdrop && (
+          <div
+            className="app-backdrop"
+            style={{ backgroundImage: `url("${backdrop}")` }}
+            aria-hidden="true"
+          />
+        )}
         <Outlet />
       </main>
     </>

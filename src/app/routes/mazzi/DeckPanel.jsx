@@ -129,9 +129,6 @@ export default function DeckPanel({
             </div>
           ))}
         </dl>
-        <p className="deck-panel__note">
-          Le sottocarte modificano le statistiche solo nella modalità avanzata.
-        </p>
       </section>
 
       {entries.length === 0 ? (

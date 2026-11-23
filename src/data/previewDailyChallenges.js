@@ -11,8 +11,8 @@
 export const previewDailyChallenges = [
   { id: 'vinci-2', title: 'Vinci 2 partite', progress: 1, target: 2, reward: 50 },
   {
-    id: 'avanzata-3',
-    title: 'Gioca 3 partite in modalità avanzata',
+    id: 'gioca-3',
+    title: 'Gioca 3 partite',
     progress: 0,
     target: 3,
     reward: 80,

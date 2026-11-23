@@ -13,7 +13,7 @@ const STARTING_HEALTH = 500;
 
 const MODE_LABELS = {
   BASE: 'Partita base',
-  ADVANCED: 'Partita avanzata',
+  ADVANCED: 'Partita',
 };
 
 const OTHER_SIDE = { ONE: 'TWO', TWO: 'ONE' };
@@ -33,7 +33,7 @@ function findSnapshot(deck, fighter) {
 }
 
 /** Snapshot del mazzo → fighter per FighterCard. */
-/** Le partite giocate prima della modalità avanzata non hanno VEL e CRT nello snapshot. */
+/** Le partite giocate con le vecchie regole base non hanno VEL e CRT nello snapshot. */
 const MISSING_STAT = '–';
 
 function toReplayFighter(snapshot) {

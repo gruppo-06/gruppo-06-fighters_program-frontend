@@ -80,7 +80,7 @@ export default function Risultato({ match, onReplay }) {
         {match.advanced && (
           <section className="result__cards" aria-labelledby="result-advanced-title">
             <h2 id="result-advanced-title" className="result__cards-title">
-              Modalità avanzata
+              Colpi speciali
             </h2>
             <ul className="result__advanced-list" role="list">
               {[

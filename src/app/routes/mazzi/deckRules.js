@@ -25,7 +25,7 @@ export const CARD_POWER = {
   leggendaria: 5,
 };
 
-/** Sottocarte applicabili a una carta per rarità (solo modalità avanzata). */
+/** Sottocarte applicabili a una carta per rarità. */
 export const SUBCARD_SLOTS = {
   comune: 3,
   rara: 2,

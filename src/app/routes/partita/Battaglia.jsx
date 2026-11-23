@@ -6,11 +6,46 @@ import CardBack from '../../../components/CardBack.jsx';
 import FighterCard from '../../../components/FighterCard.jsx';
 import Icon from '../../../components/Icon.jsx';
 import Tag from '../../../components/Tag.jsx';
+import { arenaFor } from '../../../data/arenas.js';
 import { EXIT_PATH } from './paths.js';
 
 /** Durata di un round a velocità 1x (ms). */
 const ROUND_MS = 2400;
 const SPEEDS = [1, 2];
+
+/**
+ * Momenti del round (frazioni della durata) in cui parte ciascun attacco.
+ * L'impatto arriva a circa il 60% dello scatto: lì l'avversaria incassa o schiva.
+ */
+const ATTACK_AT = { 1: 0.16, 2: 0.46 };
+const IMPACT_DELAY = 0.13;
+
+const OTHER = { me: 'opponent', opponent: 'me' };
+
+/**
+ * Coreografia del round: chi attacca per primo, se il secondo contrattacca
+ * e come reagisce ciascuno (colpito, colpito da critico, schivata).
+ */
+function choreography(event) {
+  const firstSide = event.opponent.first && !event.me.first ? 'opponent' : 'me';
+  const secondSide = OTHER[firstSide];
+  const first = event[firstSide];
+  const second = event[secondSide];
+  // Se il primo colpo manda KO il secondo, il secondo non contrattacca
+  const secondAttacks = !(second.ko && first.damage === 0 && !first.dodged);
+  const plan = {
+    [firstSide]: { attackSlot: 1 },
+    [secondSide]: { attackSlot: secondAttacks ? 2 : null },
+  };
+  for (const side of ['me', 'opponent']) {
+    const attacker = plan[OTHER[side]].attackSlot;
+    const hit = event[side];
+    plan[side].reactSlot = attacker;
+    plan[side].reaction = attacker == null ? null : hit.dodged ? 'dodge' : 'hit';
+    plan[side].criticalTaken = Boolean(attacker != null && event[OTHER[side]].critical);
+  }
+  return plan;
+}
 
 /**
  * @param {boolean} finished  partita conclusa: mostra l'ultimo round, fermo,
@@ -47,6 +82,8 @@ export default function Battaglia({ match, onEnd, finished = false }) {
   const { state } = event;
   // La key fa ripartire le animazioni di ingresso a ogni round
   const roundKey = `${event.turn}-${event.round}`;
+  const plan = choreography(event);
+  const arena = arenaFor(match.id);
 
   return (
     <div className="match battle" inert={finished}>
@@ -101,25 +138,40 @@ export default function Battaglia({ match, onEnd, finished = false }) {
         />
       </div>
 
-      <section className="arena" aria-label="Campo di gioco">
+      <section
+        className={`arena ${paused || finished ? 'is-paused' : ''}`.trim()}
+        aria-label={`Campo di gioco: ${arena.name}`}
+        style={{ '--round': `${ROUND_MS / speed}ms`, '--arena': `url("${arena.image}")` }}
+      >
         <div className="arena__deck arena__deck--me">
           <CardBack />
           <p>Mazzo · {state.deck.me}</p>
         </div>
 
-        <Combatant key={`me-${roundKey}`} side="me" hit={event.me} advanced={match.advanced} />
+        <Combatant
+          key={`me-${roundKey}`}
+          side="me"
+          hit={event.me}
+          motion={plan.me}
+          advanced={match.advanced}
+        />
 
         <div className="arena__vs">
           <p className="arena__vs-label" aria-hidden="true">
             VS
           </p>
           <p>Round {event.round}</p>
+          <p className="arena__name">
+            {arena.name}
+            <span>{arena.place}</span>
+          </p>
         </div>
 
         <Combatant
           key={`opp-${roundKey}`}
           side="opponent"
           hit={event.opponent}
+          motion={plan.opponent}
           advanced={match.advanced}
         />
 
@@ -181,9 +233,34 @@ function PlayerStatus({ player, side, state, startingHp }) {
 }
 
 /** Carta in campo con i danni subiti nel round. */
-function Combatant({ side, hit, advanced }) {
+function Combatant({ side, hit, motion, advanced }) {
+  const attackAt = motion.attackSlot ? ATTACK_AT[motion.attackSlot] : null;
+  const reactAt = motion.reactSlot ? ATTACK_AT[motion.reactSlot] + IMPACT_DELAY : 0.15;
+  const motionClasses = [
+    'combatant__motion',
+    attackAt != null && 'is-attacking',
+    attackAt != null && hit.critical && 'is-critical',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const reactClasses = [
+    'combatant__react',
+    motion.reaction === 'dodge' && 'is-dodging',
+    motion.reaction === 'hit' && 'is-hit',
+    motion.reaction === 'hit' && motion.criticalTaken && 'is-hit-hard',
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
-    <div className={`combatant combatant--${side} ${hit.ko ? 'is-ko' : ''}`.trim()}>
+    <div
+      className={`combatant combatant--${side} ${hit.ko ? 'is-ko' : ''}`.trim()}
+      style={{
+        '--dir': side === 'me' ? 1 : -1,
+        '--attack-at': attackAt ?? 0,
+        '--react-at': reactAt,
+        '--critical-at': (attackAt ?? 0) + IMPACT_DELAY,
+      }}
+    >
       <div className="combatant__hit">
         <p className={`combatant__damage ${hit.damage > 0 ? 'is-damage' : ''}`.trim()}>
           {hit.damage > 0 ? `−${hit.damage}` : '0'}
@@ -197,7 +274,11 @@ function Combatant({ side, hit, advanced }) {
         )}
       </div>
       <div className="combatant__frame">
-        <FighterCard fighter={hit.fighter} className="combatant__card" />
+        <div className={motionClasses}>
+          <div className={reactClasses}>
+            <FighterCard fighter={hit.fighter} className="combatant__card" />
+          </div>
+        </div>
         {advanced && <CombatFlags hit={hit} />}
       </div>
       {advanced && hit.fighter.subcardNames?.length > 0 && (

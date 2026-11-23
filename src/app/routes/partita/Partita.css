@@ -271,6 +271,9 @@
 
 /* ---------- Campo ---------- */
 .arena {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-areas:
@@ -328,7 +331,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-  animation: match-pop 0.4s 0.35s ease both;
+  animation: match-pop 0.4s calc(var(--round, 2400ms) * var(--react-at, 0.15)) ease both;
 }
 
 .combatant__damage {
@@ -358,7 +361,7 @@
 .combatant.is-ko .combatant__card {
   animation:
     match-deal 0.4s ease both,
-    match-ko 0.4s 0.9s ease forwards;
+    match-ko 0.4s calc(var(--round, 2400ms) * 0.76) ease forwards;
 }
 
 .combatant__frame {
@@ -391,7 +394,15 @@
 }
 
 .combatant__flag {
-  animation: match-pop 0.4s 0.5s ease both;
+  animation: match-pop 0.3s calc(var(--round, 2400ms) * var(--attack-at, 0.15)) ease both;
+}
+
+.combatant__flag--dodge {
+  animation-delay: calc(var(--round, 2400ms) * (var(--react-at) - 0.05));
+}
+
+.combatant__flag--critical {
+  animation-delay: calc(var(--round, 2400ms) * var(--critical-at));
 }
 
 .battle .combatant__flag--first {
@@ -770,5 +781,185 @@ body:has(.result-backdrop) {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Arena: sfondo illustrato ---------- */
+.arena::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-background-page) 35%, transparent),
+      color-mix(in srgb, var(--color-background-page) 80%, transparent)
+    ),
+    var(--arena) center / cover no-repeat;
+}
+
+.arena__name {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 80%);
+}
+
+.arena__name span {
+  color: var(--color-text-secondary);
+  font-family: var(--font-body, inherit);
+  font-size: var(--font-size-xs);
+  text-transform: none;
+}
+
+/* ---------- Coreografia del round ----------
+ * --round: durata del round (cambia con 1x/2x); --dir: 1 a sinistra, -1 a destra.
+ * Lo scatto colpisce al 60% della sua durata: lì l'avversaria incassa o schiva.
+ */
+.combatant__motion,
+.combatant__react {
+  will-change: transform;
+}
+
+.combatant__motion.is-attacking {
+  position: relative;
+  z-index: 2;
+  animation: fighter-lunge calc(var(--round) * 0.22) calc(var(--round) * var(--attack-at))
+    cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+
+.combatant__motion.is-critical {
+  animation-name: fighter-lunge-critical;
+}
+
+.combatant__react.is-hit {
+  animation: fighter-hit calc(var(--round) * 0.14) calc(var(--round) * var(--react-at)) ease-out
+    both;
+}
+
+.combatant__react.is-hit-hard {
+  animation-name: fighter-hit-hard;
+  animation-duration: calc(var(--round) * 0.18);
+}
+
+/* La schivata parte poco prima dell'impatto: all'ultimo momento */
+.combatant__react.is-dodging {
+  animation: fighter-dodge calc(var(--round) * 0.2) calc(var(--round) * (var(--react-at) - 0.05))
+    ease-in-out both;
+}
+
+.arena.is-paused * {
+  animation-play-state: paused !important;
+}
+
+@keyframes fighter-lunge {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: translateX(calc(var(--dir) * -1.2rem)) rotate(calc(var(--dir) * -4deg));
+  }
+  60% {
+    transform: translateX(calc(var(--dir) * 9rem)) rotate(calc(var(--dir) * 6deg)) scale(1.06);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes fighter-lunge-critical {
+  0% {
+    transform: none;
+    filter: none;
+  }
+  35% {
+    transform: translateX(calc(var(--dir) * -2rem)) rotate(calc(var(--dir) * -6deg)) scale(1.04);
+    filter: drop-shadow(0 0 18px var(--color-rarity-leggendaria));
+  }
+  60% {
+    transform: translateX(calc(var(--dir) * 10rem)) rotate(calc(var(--dir) * 9deg)) scale(1.12);
+    filter: drop-shadow(0 0 28px var(--color-rarity-leggendaria)) brightness(1.3);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes fighter-hit {
+  0% {
+    transform: none;
+    filter: none;
+  }
+  15% {
+    transform: translateX(calc(var(--dir) * -1rem)) rotate(calc(var(--dir) * -3deg));
+    filter: brightness(2) saturate(0.4);
+  }
+  40% {
+    transform: translateX(calc(var(--dir) * 0.6rem)) rotate(calc(var(--dir) * 2deg));
+    filter: none;
+  }
+  65% {
+    transform: translateX(calc(var(--dir) * -0.3rem));
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes fighter-hit-hard {
+  0% {
+    transform: none;
+    filter: none;
+  }
+  12% {
+    transform: translateX(calc(var(--dir) * -2rem)) rotate(calc(var(--dir) * -7deg)) scale(0.94);
+    filter: brightness(2.4) sepia(1) hue-rotate(-30deg);
+  }
+  35% {
+    transform: translateX(calc(var(--dir) * 1rem)) rotate(calc(var(--dir) * 4deg));
+    filter: brightness(1.4);
+  }
+  55% {
+    transform: translateX(calc(var(--dir) * -0.6rem)) rotate(calc(var(--dir) * -2deg));
+    filter: none;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Salto all'indietro e di lato, poi rientro */
+@keyframes fighter-dodge {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  35% {
+    transform: translate(calc(var(--dir) * -4rem), -2.5rem) rotate(calc(var(--dir) * -12deg))
+      scale(0.92);
+    opacity: 0.75;
+  }
+  65% {
+    transform: translate(calc(var(--dir) * -4rem), -2.5rem) rotate(calc(var(--dir) * -12deg))
+      scale(0.92);
+    opacity: 0.75;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combatant__motion,
+  .combatant__react {
+    animation: none !important;
   }
 }

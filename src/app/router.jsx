@@ -6,13 +6,14 @@
  * Per aggiungere una rotta: crea il componente in ./routes/ e aggiungi
  * una voce in `children` (e, se serve, un link in layout/AppLayout.jsx).
  */
-import { Navigate, createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
 import AppLayout from './layout/AppLayout.jsx';
 import RequireAuth from './RequireAuth.jsx';
 import Accesso from './routes/Accesso.jsx';
 import Amici from './routes/Amici.jsx';
 import AperturaPacchetto from './routes/AperturaPacchetto.jsx';
 import Collezione from './routes/Collezione.jsx';
+import Home from './routes/Home.jsx';
 import Negozio from './routes/Negozio.jsx';
 import NotFound from './routes/NotFound.jsx';
 import Mazzi from './routes/Mazzi.jsx';
@@ -53,7 +54,7 @@ export const router = createBrowserRouter(
         </RequireAuth>
       ),
       children: [
-        { index: true, element: <Navigate to="/collezione" replace /> },
+        { index: true, element: <Home /> },
         { path: 'negozio', element: <Negozio /> },
         { path: 'skin', element: <Skin /> },
         { path: 'pass', element: <Pass /> },

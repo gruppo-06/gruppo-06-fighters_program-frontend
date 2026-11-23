@@ -4,6 +4,7 @@ import UserMenu from '../../components/UserMenu.jsx';
 import './AppLayout.css';
 
 const NAV_LINKS = [
+  { to: '/', label: 'Home', end: true },
   { to: '/negozio', label: 'Negozio' },
   { to: '/collezione', label: 'Collezione' },
   { to: '/mazzi', label: 'Mazzi' },
@@ -25,15 +26,21 @@ export default function AppLayout() {
     <>
       <header className="site-header">
         <div className="site-header__inner">
-          {/* <a> normale (non <Link>): il sito pubblico è fuori dalla SPA */}
-          <a className="site-logo" href="/">
-            <img src="/images/logo.webp" alt="Fighters Program – Home" width="144" height="48" />
-          </a>
+          <Link className="site-logo" to="/">
+            <img
+              src="/images/logo.webp"
+              alt="Fighters Program – Home del giocatore"
+              width="144"
+              height="48"
+            />
+          </Link>
           <nav className="site-nav" aria-label="Area giocatore">
             <ul role="list">
-              {NAV_LINKS.map(({ to, label }) => (
+              {NAV_LINKS.map(({ to, label, end }) => (
                 <li key={to}>
-                  <NavLink to={to}>{label}</NavLink>
+                  <NavLink to={to} end={end}>
+                    {label}
+                  </NavLink>
                 </li>
               ))}
             </ul>

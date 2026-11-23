@@ -380,7 +380,7 @@
 /* Modalità avanzata: etichette sopra la carta (primo colpo, schivata, critico) */
 .combatant__flags {
   position: absolute;
-  top: var(--space-3);
+  top: 16%;
   left: 50%;
   display: flex;
   flex-direction: column;

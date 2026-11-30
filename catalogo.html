@@ -37,8 +37,16 @@
     <header class="site-header">
       <div class="container site-header__inner">
         <a class="site-logo" href="/">Fighters Program</a>
-        <a class="button" href="/app/login">Gioca</a>
-        <nav class="site-nav" aria-label="Navigazione principale">
+        <button
+          class="site-nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          aria-label="Menu"
+        >
+          <span class="icon icon--menu" aria-hidden="true"></span>
+        </button>
+        <nav id="site-nav" class="site-nav" aria-label="Navigazione principale">
           <ul role="list">
             <li><a href="/">Home</a></li>
             <li><a href="/gioco.html">Il gioco</a></li>
@@ -49,6 +57,9 @@
             <li><a href="/faq.html">FAQ</a></li>
           </ul>
         </nav>
+        <div class="site-header__actions">
+          <a class="button" href="/app/login">Gioca</a>
+        </div>
       </div>
     </header>
 
@@ -78,5 +89,6 @@
     </footer>
 
     <script type="module" src="/src/pages/catalogo.jsx"></script>
+    <script type="module" src="/src/pages/site-nav.js"></script>
   </body>
 </html>

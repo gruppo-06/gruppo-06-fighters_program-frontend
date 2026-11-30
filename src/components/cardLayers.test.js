@@ -7,6 +7,8 @@ const base = { faction: 'Africana', role: 'Colossi', rarity: 'comune' };
 test('comune africana colossi', () => {
   assert.deepEqual(cardLayers({ ...base, name: 'Musa Bello' }), {
     frame: '/images/cards/cornici/layout-comune.webp',
+    rarityLabel: 'Comune',
+    displayName: 'Musa Bello',
     factionEmblem: '/images/cards/fazioni/africana.webp',
     classEmblem: '/images/cards/classi/colossi.webp',
     illustration: '/images/cards/illustrazioni/africane/Musa%20Bello%201.webp',
@@ -57,6 +59,19 @@ test('unknown rarity falls back to comune frame', () => {
     cardLayers({ ...base, name: 'X', rarity: 'effetto' }).frame,
     '/images/cards/cornici/layout-comune.webp',
   );
+});
+
+test('rarity label for screen readers', () => {
+  assert.equal(
+    cardLayers({ ...base, name: 'X', rarity: 'leggendaria' }).rarityLabel,
+    'Leggendaria',
+  );
+  assert.equal(cardLayers({ ...base, name: 'X', rarity: 'effetto' }).rarityLabel, 'Comune');
+});
+
+test('missing name gives an empty display name instead of throwing', () => {
+  assert.equal(cardLayers({ ...base, name: undefined }).displayName, '');
+  assert.equal(cardLayers({ ...base, name: ' Aya Koné'.normalize('NFD') }).displayName, 'Aya Koné');
 });
 
 test('unknown faction and class give null emblems and no illustration', () => {

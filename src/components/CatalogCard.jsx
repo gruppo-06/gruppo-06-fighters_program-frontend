@@ -18,7 +18,7 @@ const STATS = [
  * @param {object} fighter  oggetto di toFighter (services/cards.js)
  */
 export default function CatalogCard({ fighter }) {
-  const { name, faction, role, rarity, image, stats } = fighter;
+  const { faction, role, rarity, image, stats } = fighter;
   const layers = cardLayers(fighter);
   // Prima l'illustrazione locale; se non si carica, una sola volta quella del backend
   const [art, setArt] = useState(layers.illustration ?? image);
@@ -29,19 +29,31 @@ export default function CatalogCard({ fighter }) {
   return (
     <article className={`catalog-card catalog-card--${rarity}`}>
       {art && (
-        <img className="catalog-card__art" src={art} alt="" loading="lazy" onError={handleArtError} />
+        <img
+          className="catalog-card__art"
+          src={art}
+          alt=""
+          loading="lazy"
+          onError={handleArtError}
+        />
       )}
       <img className="catalog-card__frame" src={layers.frame} alt="" loading="lazy" />
       {layers.factionEmblem && (
-        <img className="catalog-card__faction" src={layers.factionEmblem} alt={faction} loading="lazy" />
+        <img
+          className="catalog-card__faction"
+          src={layers.factionEmblem}
+          alt={faction}
+          loading="lazy"
+        />
       )}
       {layers.classEmblem && (
         <img className="catalog-card__class" src={layers.classEmblem} alt={role} loading="lazy" />
       )}
 
-      <h3 className="catalog-card__name" style={{ '--name-len': name.length }}>
-        {name}
+      <h3 className="catalog-card__name" style={{ '--name-len': layers.displayName.length }}>
+        {layers.displayName}
       </h3>
+      <p className="visually-hidden">Rarità: {layers.rarityLabel}</p>
 
       <dl className="catalog-card__stats">
         {STATS.map(({ key, label, title }) => (

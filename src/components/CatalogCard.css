@@ -53,7 +53,9 @@
 }
 
 .catalog-card--leggendaria {
-  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--color-rarity-leggendaria) 55%, transparent));
+  filter: drop-shadow(
+    0 0 12px color-mix(in srgb, var(--color-rarity-leggendaria) 55%, transparent)
+  );
 }
 
 /* Nome nel cartiglio in alto */

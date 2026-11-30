@@ -246,7 +246,7 @@
 }
 
 .sfide-feedback--success {
-  color: var(--color-rarity-rara);
+  color: var(--color-success);
 }
 
 .sfide-feedback--error {
@@ -308,7 +308,7 @@
 
 /* Esito della partita: il colore del Tag segue l'esito */
 .sfide .sfide-result--win {
-  --tag-color: var(--color-rarity-rara);
+  --tag-color: var(--color-success);
 }
 
 .sfide .sfide-result--loss {
@@ -316,7 +316,7 @@
 }
 
 .sfide .sfide-result--draw {
-  --tag-color: var(--color-rarity-comune);
+  --tag-color: var(--color-text-muted);
 }
 
 /* ---------- Tablet ---------- */

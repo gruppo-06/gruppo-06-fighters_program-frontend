@@ -399,7 +399,7 @@
 }
 
 .battle .combatant__flag--dodge {
-  --tag-color: var(--color-rarity-rara);
+  --tag-color: var(--color-success);
 }
 
 .battle .combatant__flag--critical {

@@ -387,7 +387,7 @@
 }
 
 .deck-panel__valid {
-  color: var(--color-rarity-rara);
+  color: var(--color-success);
   font-size: var(--font-size-sm);
 }
 
@@ -600,7 +600,7 @@
 }
 
 .deck-panel__saved {
-  color: var(--color-rarity-rara);
+  color: var(--color-success);
 }
 
 .deck-panel__saved:empty {

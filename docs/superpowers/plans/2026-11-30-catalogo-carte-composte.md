@@ -38,11 +38,13 @@ no new dependencies are added.
 ### Task 1: Layer mapping module
 
 **Files:**
+
 - Create: `src/components/cardLayers.js`
 - Create: `src/components/cardLayers.test.js`
 - Modify: `package.json` (add `"test": "node --test src/"` to `scripts`)
 
 **Interfaces:**
+
 - Produces: `cardLayers(fighter: { name: string, faction: string, role: string, rarity: string }) => { frame: string, factionEmblem: string|null, classEmblem: string|null, illustration: string|null }`
 
 Mapping tables come from the spec's "Mapping" section. `role` holds the fighter class
@@ -55,33 +57,69 @@ where `suffix` is `'(Leggendaria)'` when `rarity === 'leggendaria'` and `''` oth
 
 ```js
 test('comune africana colossi', () => {
-  assert.deepEqual(cardLayers({ name: 'Musa Bello', faction: 'Africana', role: 'Colossi', rarity: 'comune' }), {
-    frame: '/images/cards/cornici/layout-comune.webp',
-    factionEmblem: '/images/cards/fazioni/africana.webp',
-    classEmblem: '/images/cards/classi/colossi.webp',
-    illustration: '/images/cards/illustrazioni/africane/Musa%20Bello%201.webp',
-  });
+  assert.deepEqual(
+    cardLayers({ name: 'Musa Bello', faction: 'Africana', role: 'Colossi', rarity: 'comune' }),
+    {
+      frame: '/images/cards/cornici/layout-comune.webp',
+      factionEmblem: '/images/cards/fazioni/africana.webp',
+      classEmblem: '/images/cards/classi/colossi.webp',
+      illustration: '/images/cards/illustrazioni/africane/Musa%20Bello%201.webp',
+    },
+  );
 });
 test('panamericana maps to indoamericana emblem and panamericane folder; legendary suffix', () => {
-  const l = cardLayers({ name: 'Valentina Rojas', faction: 'Panamericana', role: 'Assassini', rarity: 'leggendaria' });
+  const l = cardLayers({
+    name: 'Valentina Rojas',
+    faction: 'Panamericana',
+    role: 'Assassini',
+    rarity: 'leggendaria',
+  });
   assert.equal(l.factionEmblem, '/images/cards/fazioni/indoamericana.webp');
   assert.equal(l.frame, '/images/cards/cornici/layout-leggendaria.webp');
-  assert.equal(l.illustration, '/images/cards/illustrazioni/panamericane/Valentina%20Rojas(Leggendaria)%201.webp');
+  assert.equal(
+    l.illustration,
+    '/images/cards/illustrazioni/panamericane/Valentina%20Rojas(Leggendaria)%201.webp',
+  );
 });
 test('eurasiatica and indo-pacifica emblems', () => {
-  assert.equal(cardLayers({ name: 'X', faction: 'Eurasiatica', role: 'Colossi', rarity: 'rara' }).factionEmblem, '/images/cards/fazioni/euroasiatica.webp');
-  assert.equal(cardLayers({ name: 'X', faction: 'Indo-Pacifica', role: 'Colossi', rarity: 'rara' }).illustration, '/images/cards/illustrazioni/indopacifiche/X%201.webp');
+  assert.equal(
+    cardLayers({ name: 'X', faction: 'Eurasiatica', role: 'Colossi', rarity: 'rara' })
+      .factionEmblem,
+    '/images/cards/fazioni/euroasiatica.webp',
+  );
+  assert.equal(
+    cardLayers({ name: 'X', faction: 'Indo-Pacifica', role: 'Colossi', rarity: 'rara' })
+      .illustration,
+    '/images/cards/illustrazioni/indopacifiche/X%201.webp',
+  );
 });
 test('NFD and NFC names give the same URL', () => {
-  const nfc = cardLayers({ name: 'Aya Koné', faction: 'Africana', role: 'Colossi', rarity: 'comune' });
-  const nfd = cardLayers({ name: 'Aya Koné'.normalize('NFD'), faction: 'Africana', role: 'Colossi', rarity: 'comune' });
+  const nfc = cardLayers({
+    name: 'Aya Koné',
+    faction: 'Africana',
+    role: 'Colossi',
+    rarity: 'comune',
+  });
+  const nfd = cardLayers({
+    name: 'Aya Koné'.normalize('NFD'),
+    faction: 'Africana',
+    role: 'Colossi',
+    rarity: 'comune',
+  });
   assert.equal(nfd.illustration, nfc.illustration);
 });
 test('name is trimmed', () => {
-  assert.equal(cardLayers({ name: ' Musa Bello ', faction: 'Africana', role: 'Colossi', rarity: 'comune' }).illustration, '/images/cards/illustrazioni/africane/Musa%20Bello%201.webp');
+  assert.equal(
+    cardLayers({ name: ' Musa Bello ', faction: 'Africana', role: 'Colossi', rarity: 'comune' })
+      .illustration,
+    '/images/cards/illustrazioni/africane/Musa%20Bello%201.webp',
+  );
 });
 test('unknown rarity falls back to comune frame', () => {
-  assert.equal(cardLayers({ name: 'X', faction: 'Africana', role: 'Colossi', rarity: 'effetto' }).frame, '/images/cards/cornici/layout-comune.webp');
+  assert.equal(
+    cardLayers({ name: 'X', faction: 'Africana', role: 'Colossi', rarity: 'effetto' }).frame,
+    '/images/cards/cornici/layout-comune.webp',
+  );
 });
 test('unknown faction and class give null emblems and no illustration', () => {
   const l = cardLayers({ name: 'X', faction: 'Atlantide', role: 'Atlantide', rarity: 'comune' });
@@ -95,6 +133,7 @@ test('unknown faction and class give null emblems and no illustration', () => {
 - [ ] **Step 3: Implement `cardLayers` in `src/components/cardLayers.js`.** Write it as a named export, with frozen lookup objects for factions and the class list.
 - [ ] **Step 4: Run the tests to verify they pass.** Run `npm test`. Expected: 7 tests passing.
 - [ ] **Step 5: Commit.**
+
 ```bash
 git add src/components/cardLayers.js src/components/cardLayers.test.js package.json
 git commit -m "feat(catalogo): map fighters to card layer images"
@@ -103,14 +142,17 @@ git commit -m "feat(catalogo): map fighters to card layer images"
 ### Task 2: `CatalogCard` component
 
 **Files:**
+
 - Create: `src/components/CatalogCard.jsx`
 - Create: `src/components/CatalogCard.css`
 
 **Interfaces:**
+
 - Consumes: `cardLayers` from Task 1, and the `fighter` shape from `toFighter` (`name, faction, role, rarity, image, stats.{atk,def,vel,crt}, number`).
 - Produces: `export default function CatalogCard({ fighter })`, which renders `<article class="catalog-card catalog-card--<rarity>">`.
 
 Markup, from bottom to top:
+
 - The illustration `<img alt="">` fills the frame's window.
 - The frame `<img alt="">` covers the whole card.
 - The faction emblem `<img alt={faction}>` sits in the round slot, and the class emblem `<img alt={role}>` in the slanted slot. Render each emblem only when its URL is non-null.
@@ -126,6 +168,7 @@ the frame as percentages, and use `cqi` units for type.
 - [ ] **Step 3: Check the frame window's transparency.** Load one card in the browser (Task 3 wiring is needed, so do Steps 3 and 4 after Task 3 Step 1 if working strictly in order). If the window is white, add a `mask-image` cut-out to the frame layer.
 - [ ] **Step 4: Run lint.** Run `npm run lint`. Expected: no errors.
 - [ ] **Step 5: Commit.**
+
 ```bash
 git add src/components/CatalogCard.jsx src/components/CatalogCard.css
 git commit -m "feat(catalogo): composed card component from layer images"
@@ -134,10 +177,12 @@ git commit -m "feat(catalogo): composed card component from layer images"
 ### Task 3: Wire into the catalogue and verify in the browser
 
 **Files:**
+
 - Modify: `src/pages/catalogo.jsx` (replace `<CardGrid cards={visibleCards} />`)
 - Modify: `src/components/CardGrid.css` (catalogue section only, if the column minimum needs to change)
 
 **Interfaces:**
+
 - Consumes: `CatalogCard` from Task 2.
 
 - [ ] **Step 1: Render the grid.** Render `<ul className="card-grid" role="list">` with one `<li key={card.number}><CatalogCard fighter={card} /></li>` per card. Keep the empty-state `<p>Nessuna carta da mostrare.</p>`.
@@ -149,6 +194,7 @@ git commit -m "feat(catalogo): composed card component from layer images"
   - the browser console has no errors.
 - [ ] **Step 4: List fallbacks.** In the browser console, list the cards whose shown `<img>` source contains `/api/cards/`. Report that list to the user; it should be empty.
 - [ ] **Step 5: Commit.**
+
 ```bash
 git add src/pages/catalogo.jsx src/components/CardGrid.css
 git commit -m "feat(catalogo): show composed cards in the catalogue"

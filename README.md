@@ -45,7 +45,7 @@ In sviluppo:
 ├── index.html, gioco.html, …, 404.html   # pagine pubbliche statiche
 ├── app.html                              # pagina che ospita la SPA dell'area giocatore
 ├── public/                               # file copiati così come sono nella build
-│   ├── favicon.svg
+│   ├── images/favicon.jpg
 │   ├── robots.txt
 │   └── images/cards/                     # immagini delle carte
 ├── src/

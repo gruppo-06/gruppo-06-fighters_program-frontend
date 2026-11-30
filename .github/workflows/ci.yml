@@ -46,6 +46,10 @@ jobs:
         if: steps.detect.outputs.present == 'true'
         run: npm run lint --if-present
 
+      - name: Format check
+        if: steps.detect.outputs.present == 'true'
+        run: npm run format:check --if-present
+
       - name: Type check
         if: steps.detect.outputs.present == 'true'
         run: npm run typecheck --if-present

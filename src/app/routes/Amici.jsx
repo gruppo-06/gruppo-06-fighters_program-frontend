@@ -1,6 +1,6 @@
 /** Amici: richieste di amicizia ricevute e inviate, lista degli amici e sfide rapide. */
 import { useCallback, useEffect, useId, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Avatar from '../../components/Avatar.jsx';
 import { ApiError, api } from '../../services/api.js';
 import './Amici.css';
@@ -180,11 +180,17 @@ export default function Amici() {
           <ul className="amici-grid" role="list">
             {friends.map((friend) => (
               <li key={friend.nickname} className="amici-card">
-                <Avatar size={56} />
-                <div className="amici-card__info">
-                  <p className="amici-card__name">@{friend.nickname}</p>
-                  <p className="amici-card__meta">amici dal {formatDate(friend.since)}</p>
-                </div>
+                <Link
+                  className="amici-card__profile"
+                  to={`/amici/${encodeURIComponent(friend.nickname)}`}
+                >
+                  <Avatar size={56} />
+                  <div className="amici-card__info">
+                    <p className="amici-card__name">@{friend.nickname}</p>
+                    <p className="amici-card__meta">amici dal {formatDate(friend.since)}</p>
+                    <p className="amici-card__hint">Statistiche e mazzi →</p>
+                  </div>
+                </Link>
                 <div className="amici-card__actions">
                   <button
                     className="button"

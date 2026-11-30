@@ -1,7 +1,7 @@
 name: Feature / task
 description: Propose a new feature or a task to work on
-title: "feat: "
-labels: ["enhancement"]
+title: 'feat: '
+labels: ['enhancement']
 body:
   - type: textarea
     id: goal

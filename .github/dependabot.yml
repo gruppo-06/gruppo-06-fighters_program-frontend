@@ -21,4 +21,4 @@ updates:
       include: scope
     groups:
       github-actions:
-        patterns: ["*"]
+        patterns: ['*']

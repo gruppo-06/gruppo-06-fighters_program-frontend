@@ -53,6 +53,11 @@
   text-transform: uppercase;
 }
 
+.access__notice {
+  margin-block: calc(-1 * var(--space-2)) var(--space-4);
+  color: var(--color-text-secondary);
+}
+
 .access__form {
   display: grid;
   gap: var(--space-4);

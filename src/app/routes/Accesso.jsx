@@ -59,6 +59,11 @@ export default function Accesso() {
         <h1 id="access-title" className="access__title">
           {texts.title}
         </h1>
+        {location.state?.sessionExpired && (
+          <p className="access__notice" role="status">
+            La sessione è scaduta: accedi di nuovo per continuare.
+          </p>
+        )}
         <form className="access__form" onSubmit={submit}>
           {mode === 'register' && (
             <label className="access__field">

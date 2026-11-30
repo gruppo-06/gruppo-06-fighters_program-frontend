@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contatti – Fighters Program</title>
+    <meta
+      name="description"
+      content="Contatta il team di Fighters Program per assistenza, segnalazioni o collaborazioni."
+    />
+    <link rel="canonical" href="https://www.example.com/contatti.html" />
+
+    <!-- Open Graph (TODO: sostituire example.com con il dominio reale) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Fighters Program" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:title" content="Contatti – Fighters Program" />
+    <meta
+      property="og:description"
+      content="Contatta il team di Fighters Program per assistenza, segnalazioni o collaborazioni."
+    />
+    <meta property="og:url" content="https://www.example.com/contatti.html" />
+    <meta property="og:image" content="https://www.example.com/images/og-default.png" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600&family=Teko:wght@600&display=swap"
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="site-logo" href="/">
+          <img src="/images/logo.webp" alt="Fighters Program" width="144" height="48" />
+        </a>
+
+        <nav class="site-nav" aria-label="Navigazione principale">
+          <ul role="list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/gioco.html">Il gioco</a></li>
+            <li><a href="/regolamento.html">Regolamento</a></li>
+            <li><a href="/fazioni.html">Fazioni</a></li>
+            <li><a href="/catalogo.html">Catalogo</a></li>
+            <li><a href="/news.html">News</a></li>
+            <li><a href="/faq.html">FAQ</a></li>
+            <a class="button" href="/app/login">Gioca</a>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenuto" class="container">
+      <header class="page-intro">
+        <h1>Contatti</h1>
+        <p>Siamo al tuo fianco, dentro e fuori dall'arena.</p>
+        <p>
+          Hai bisogno di assistenza, vuoi segnalare un problema o desideri condividere un
+          suggerimento?
+        </p>
+        <p>
+          Il team di Fighters Program è a disposizione per ascoltare le tue richieste e raccogliere
+          informazioni utili a migliorare l'esperienza di gioco.
+        </p>
+      </header>
+
+      <section class="static-section" aria-labelledby="aiuto">
+        <h2 id="aiuto">Come possiamo aiutarti?</h2>
+        <div class="content-grid">
+          <article class="content-card">
+            <h3>Assistenza account</h3>
+            <p>
+              Hai difficoltà ad accedere al tuo account o a utilizzare le funzionalità del tuo
+              profilo? Descrivici il problema riscontrato.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>Assistenza di gioco</h3>
+            <p>
+              Hai dubbi sulle carte, sui mazzi, sulle sfide o sulle meccaniche di combattimento?
+              Inviaci la tua domanda.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>Segnalazione di bug</h3>
+            <p>
+              Hai riscontrato un errore durante la navigazione o durante una partita? Segnalacelo,
+              indicando cosa è successo e quali operazioni hai effettuato.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>Negozio e crediti</h3>
+            <p>
+              Hai domande relative alle bustine, ai crediti CP o ai contenuti del negozio? Utilizza
+              il modulo per richiedere informazioni.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>Suggerimenti e feedback</h3>
+            <p>
+              Hai un'idea per migliorare Fighters Program? Condividila con noi. Il tuo contributo
+              può aiutarci a migliorare il progetto.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>Informazioni e collaborazioni</h3>
+            <p>
+              Vuoi conoscere meglio il progetto DevMansion's o proporre una collaborazione? Inviaci
+              la tua richiesta.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="static-section" aria-labelledby="messaggio">
+        <h2 id="messaggio">Inviaci un messaggio</h2>
+        <div class="content-card">
+          <p>
+            Compila il modulo sottostante descrivendo la tua richiesta nel modo più dettagliato
+            possibile.
+          </p>
+          <p class="content-note">
+            Il modulo non è ancora collegato a un servizio di invio. Non inserire password,
+            credenziali di accesso o altre informazioni riservate.
+          </p>
+          <form class="contact-form">
+            <div class="contact-form__field">
+              <label for="contact-name">Nome</label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                placeholder="Inserisci il tuo nome"
+                disabled
+              />
+            </div>
+            <div class="contact-form__field">
+              <label for="contact-email">Email</label>
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                placeholder="Inserisci il tuo indirizzo email"
+                disabled
+              />
+            </div>
+            <div class="contact-form__field">
+              <label for="contact-category">Categoria</label>
+              <select id="contact-category" name="category" disabled>
+                <option value="">Seleziona il motivo per cui ci stai contattando</option>
+                <option>Assistenza account</option>
+                <option>Assistenza di gioco</option>
+                <option>Segnalazione bug</option>
+                <option>Negozio e crediti</option>
+                <option>Scambi</option>
+                <option>Suggerimenti e feedback</option>
+                <option>Informazioni e collaborazioni</option>
+                <option>Privacy</option>
+                <option>Altro</option>
+              </select>
+            </div>
+            <div class="contact-form__field">
+              <label for="contact-subject">Oggetto</label>
+              <input
+                id="contact-subject"
+                name="subject"
+                type="text"
+                placeholder="Inserisci l'oggetto della tua richiesta"
+                disabled
+              />
+            </div>
+            <div class="contact-form__field">
+              <label for="contact-message">Messaggio</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                placeholder="Descrivi la tua richiesta o il problema riscontrato"
+                disabled
+              ></textarea>
+            </div>
+            <label class="contact-form__consent">
+              <input name="privacy-consent" type="checkbox" disabled />
+              <span>
+                Dichiaro di aver letto l'<a href="./privacy.html">informativa sulla privacy</a>
+                relativa al trattamento dei dati personali.
+              </span>
+            </label>
+            <button class="button" type="submit" disabled>Invia messaggio</button>
+          </form>
+        </div>
+      </section>
+
+      <section
+        class="static-section content-card content-card--highlight"
+        aria-labelledby="faq-contact"
+      >
+        <h2 id="faq-contact">Cerchi una risposta immediata?</h2>
+        <p>
+          Prima di inviare una richiesta, consulta le nostre domande frequenti. Potresti trovare la
+          risposta che stai cercando.
+        </p>
+        <a class="button" href="/faq.html">Consulta le FAQ</a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <ul role="list">
+          <li><a href="./chi-siamo.html">Chi siamo</a></li>
+          <li><a href="./regolamento.html">Regolamento</a></li>
+          <li><a href="./faq.html">FAQ</a></li>
+          <li><a href="./glossario.html">Glossario</a></li>
+          <li><a href="./contatti.html" aria-current="page">Contatti</a></li>
+          <li><a href="./privacy.html">Privacy</a></li>
+        </ul>
+        <p>&copy; 2026 Fighters Program</p>
+      </div>
+    </footer>
+    <script type="module" src="/src/pages/header.jsx"></script>
+  </body>
+</html>

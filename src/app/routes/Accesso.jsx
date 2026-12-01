@@ -5,9 +5,9 @@ import { login, register } from '../../services/auth.js';
 import './Accesso.css';
 
 const MODES = {
-  login: { title: 'Bentornato', action: 'Accedi', switchLabel: 'Non hai un account? Registrati' },
+  login: { heading: 'Accesso', action: 'Accedi', switchLabel: 'Non hai un account? Registrati' },
   register: {
-    title: 'Unisciti al torneo',
+    heading: 'Registrazione',
     action: 'Crea account',
     switchLabel: 'Hai già un account? Accedi',
   },
@@ -20,6 +20,7 @@ export default function Accesso() {
   const [form, setForm] = useState({ nickname: '', email: '', password: '' });
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const texts = MODES[mode];
 
   const update = (field) => (event) => setForm({ ...form, [field]: event.target.value });
@@ -43,14 +44,13 @@ export default function Accesso() {
   }
 
   return (
-    <main className="access">
+    <main className={`access access--${mode}`}>
       <a className="access__logo" href="/">
         <img src="/images/logo.webp" alt="Fighters Program – Home" width="192" height="64" />
       </a>
       <section className="access__panel" aria-labelledby="access-title">
-        <p className="eyebrow">Area giocatore</p>
-        <h1 id="access-title" className="access__title">
-          {texts.title}
+        <h1 id="access-title" className="visually-hidden">
+          {texts.heading}
         </h1>
         <form className="access__form" onSubmit={submit}>
           {mode === 'register' && (
@@ -76,17 +76,29 @@ export default function Accesso() {
               required
             />
           </label>
-          <label className="access__field">
-            <span>Password</span>
+          <div className="access__field access__field--password">
+            <label className="access__field-label" htmlFor="access-password">
+              Password
+            </label>
             <input
-              type="password"
+              id="access-password"
+              type={passwordVisible ? 'text' : 'password'}
               value={form.password}
               onChange={update('password')}
               minLength={mode === 'register' ? 8 : undefined}
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               required
             />
-          </label>
+            <button
+              className="access__password-toggle"
+              type="button"
+              aria-label={passwordVisible ? 'Nascondi password' : 'Mostra password'}
+              aria-pressed={passwordVisible}
+              onClick={() => setPasswordVisible((visible) => !visible)}
+            >
+              {passwordVisible ? 'Nascondi' : 'Mostra'}
+            </button>
+          </div>
           {error && (
             <p className="access__error" role="alert">
               {error}

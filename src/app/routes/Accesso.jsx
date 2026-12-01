@@ -18,6 +18,7 @@ export default function Accesso() {
   const location = useLocation();
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ nickname: '', email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const texts = MODES[mode];
@@ -78,14 +79,37 @@ export default function Accesso() {
           </label>
           <label className="access__field">
             <span>Password</span>
-            <input
-              type="password"
-              value={form.password}
-              onChange={update('password')}
-              minLength={mode === 'register' ? 8 : undefined}
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              required
-            />
+            <span className="access__password-control">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={form.password}
+                onChange={update('password')}
+                minLength={mode === 'register' ? 8 : undefined}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                required
+              />
+              <button
+                className="access__password-toggle"
+                type="button"
+                aria-label={showPassword ? 'Nascondi password' : 'Mostra password'}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M2.25 12s3.5-6 9.75-6 9.75 6 9.75 6-3.5 6-9.75 6-9.75-6-9.75-6Z" />
+                  <circle cx="12" cy="12" r="2.5" />
+                  {showPassword && <path d="m4 4 16 16" />}
+                </svg>
+              </button>
+            </span>
           </label>
           {error && (
             <p className="access__error" role="alert">

@@ -200,6 +200,15 @@ function Combatant({ side, hit, advanced }) {
         <FighterCard fighter={hit.fighter} className="combatant__card" />
         {advanced && <CombatFlags hit={hit} />}
       </div>
+      {advanced && hit.effects?.length > 0 && (
+        <ul className="combatant__subcards" role="list" aria-label="Carte effetto attive">
+          {hit.effects.map((name, i) => (
+            <li key={`${name}-${i}`}>
+              <Tag tone="elemento">{name}</Tag>
+            </li>
+          ))}
+        </ul>
+      )}
       {advanced && hit.fighter.subcardNames?.length > 0 && (
         <ul className="combatant__subcards" role="list" aria-label="Sottocarte">
           {hit.fighter.subcardNames.map((name, i) => (
@@ -213,9 +222,10 @@ function Combatant({ side, hit, advanced }) {
   );
 }
 
-/** Etichette della modalità avanzata, sopra la carta: primo colpo, schivata, critico. */
+/** Etichette della modalità avanzata, sopra la carta: primo colpo, schivata, critico, effetti del colpo. */
 function CombatFlags({ hit }) {
-  if (!hit.first && !hit.dodged && !hit.critical) return null;
+  const hasEffectFlag = hit.comboHits > 0 || hit.directHealthDamage > 0 || hit.reflectedDamage > 0;
+  if (!hit.first && !hit.dodged && !hit.critical && !hasEffectFlag) return null;
   return (
     <div className="combatant__flags">
       {hit.first && (
@@ -225,6 +235,19 @@ function CombatFlags({ hit }) {
       )}
       {hit.dodged && <Tag className="combatant__flag combatant__flag--dodge">Schivata!</Tag>}
       {hit.critical && <Tag className="combatant__flag combatant__flag--critical">Critico!</Tag>}
+      {hit.comboHits > 0 && (
+        <Tag className="combatant__flag combatant__flag--effect">Combo ×{hit.comboHits}</Tag>
+      )}
+      {hit.directHealthDamage > 0 && (
+        <Tag className="combatant__flag combatant__flag--effect">
+          Colpo diretto −{hit.directHealthDamage} PV
+        </Tag>
+      )}
+      {hit.reflectedDamage > 0 && (
+        <Tag className="combatant__flag combatant__flag--effect">
+          Restituisce {hit.reflectedDamage}
+        </Tag>
+      )}
     </div>
   );
 }

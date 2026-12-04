@@ -22,7 +22,7 @@
     <meta property="og:url" content="https://www.example.com/" />
     <meta property="og:image" content="https://www.example.com/images/og-default.png" />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/jpeg" href="/images/favicon.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="/src/styles/main.css" />
     <link rel="stylesheet" href="/src/styles/pages/home.css" />
   </head>
+
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
 
@@ -40,7 +41,16 @@
         <a class="site-logo" href="/">
           <img src="/images/logo.webp" alt="Fighters Program – Home" width="144" height="48" />
         </a>
-        <nav class="site-nav" aria-label="Navigazione principale">
+        <button
+          class="site-nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          aria-label="Menu"
+        >
+          <span class="icon icon--menu" aria-hidden="true"></span>
+        </button>
+        <nav id="site-nav" class="site-nav" aria-label="Navigazione principale">
           <ul role="list">
             <li><a href="/app/negozio">Negozio</a></li>
             <li><a href="/app/collezione">Collezione</a></li>
@@ -118,7 +128,7 @@
         </header>
 
         <ul class="card-fan" role="list">
-          <li class="fan-card" style="--x: -672px; --r: -14deg">
+          <li class="fan-card fan-card--epica" style="--x: -672px; --r: -14deg">
             <img
               class="fan-card__art"
               src="/images/home/africana-Salma Nasser.webp"
@@ -152,7 +162,7 @@
               loading="lazy"
             />
           </li>
-          <li class="fan-card" style="--x: -430px; --r: -9deg">
+          <li class="fan-card fan-card--leggendaria" style="--x: -430px; --r: -9deg">
             <img
               class="fan-card__art"
               src="/images/home/euroatlantica-Daichi Arata.webp"
@@ -186,7 +196,7 @@
               loading="lazy"
             />
           </li>
-          <li class="fan-card" style="--x: -207px; --r: -4deg">
+          <li class="fan-card fan-card--comune" style="--x: -207px; --r: -4deg">
             <img
               class="fan-card__art"
               src="/images/home/euroatlantica-Seo Yuna.webp"
@@ -220,7 +230,7 @@
               loading="lazy"
             />
           </li>
-          <li class="fan-card" style="--x: 0px; --r: 0deg">
+          <li class="fan-card fan-card--leggendaria" style="--x: 0px; --r: 0deg">
             <img
               class="fan-card__art"
               src="/images/home/euroasiatica-Nurlan Saparov.webp"
@@ -254,7 +264,7 @@
               loading="lazy"
             />
           </li>
-          <li class="fan-card" style="--x: 207px; --r: 4deg">
+          <li class="fan-card fan-card--epica" style="--x: 207px; --r: 4deg">
             <img
               class="fan-card__art"
               src="/images/home/euroasiatica-Baran Aksoy.webp"
@@ -288,7 +298,7 @@
               loading="lazy"
             />
           </li>
-          <li class="fan-card" style="--x: 430px; --r: 9deg">
+          <li class="fan-card fan-card--rara" style="--x: 430px; --r: 9deg">
             <img
               class="fan-card__art"
               src="/images/home/panamericana-Elena Cárdenas.webp"
@@ -322,7 +332,7 @@
               loading="lazy"
             />
           </li>
-          <li class="fan-card" style="--x: 672px; --r: 14deg">
+          <li class="fan-card fan-card--comune" style="--x: 672px; --r: 14deg">
             <img
               class="fan-card__art"
               src="/images/home/indo-pacifica-Lin Yue.webp"
@@ -655,5 +665,6 @@
     </footer>
 
     <script type="module" src="/src/pages/header.jsx"></script>
+    <script type="module" src="/src/pages/site-nav.js"></script>
   </body>
 </html>

@@ -1,0 +1,200 @@
+/* Profilo di un amico. Mobile-first. */
+
+.friend-profile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-block: var(--space-8) var(--space-16);
+}
+
+.friend-profile p {
+  margin: 0;
+}
+
+.friend-profile section + section {
+  margin-top: 0;
+}
+
+.friend-profile__back {
+  align-self: flex-start;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+}
+
+.friend-profile__back:hover,
+.friend-profile__back:focus-visible {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}
+
+.friend-profile__status,
+.friend-profile__meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.friend-profile__alert {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-accent-primary);
+  background: var(--color-accent-primary-dark);
+  color: var(--color-text-primary);
+}
+
+.friend-profile__empty {
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/* ---------- Intestazione ---------- */
+.friend-profile__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.friend-profile__identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.friend-profile__name {
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: var(--font-size-5xl);
+  line-height: var(--line-height-display);
+}
+
+/* ---------- Sezioni ---------- */
+.friend-profile__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-background-surface);
+}
+
+.friend-profile__section-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-display);
+  text-transform: uppercase;
+}
+
+.friend-profile__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.friend-profile__score {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--font-size-4xl);
+  line-height: 1;
+}
+
+/* ---------- Ultime partite ---------- */
+.friend-profile__matches,
+.friend-profile__decks {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.friend-profile__match {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-background-surface-sunken);
+}
+
+.friend-profile__match-opponent {
+  overflow-wrap: anywhere;
+  font-weight: var(--font-weight-semibold);
+}
+
+.friend-profile__match .tag {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+/* ---------- Mazzi ---------- */
+.friend-profile__deck {
+  border: 1px solid var(--color-border-default);
+  background: var(--color-background-surface-sunken);
+}
+
+.friend-profile__deck-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-4);
+  cursor: pointer;
+}
+
+.friend-profile__deck-summary:focus-visible {
+  outline: 2px solid var(--color-accent-highlight);
+  outline-offset: -2px;
+}
+
+.friend-profile__deck-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.friend-profile__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.friend-profile__card {
+  position: relative;
+}
+
+.friend-profile__copies {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 0 var(--space-2);
+  background: var(--color-background-surface);
+  border: 1px solid var(--color-border-strong);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 48rem) {
+  .friend-profile__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .friend-profile__cards {
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  }
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width: 64rem) {
+  .friend-profile {
+    padding-block: var(--space-12) var(--space-24);
+  }
+
+  .friend-profile__stats {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

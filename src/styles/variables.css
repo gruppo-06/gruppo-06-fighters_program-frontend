@@ -28,11 +28,15 @@
   --color-success: #7cc4a0;
   --color-alert: #ee8b7d;
 
-  /* Rarità */
-  --color-rarity-comune: #9ea3ad;
-  --color-rarity-rara: #7cc4a0;
-  --color-rarity-epica: #e7a15f;
-  --color-rarity-leggendaria: #9b7be0;
+  /*
+   * Rarità: stessi colori delle cornici delle carte (comune blu, rara verde,
+   * epica viola, leggendaria oro). Solo per indicare una rarità: per "successo"
+   * usare --color-success, per elementi neutri i colori del testo.
+   */
+  --color-rarity-comune: #6fa8e8;
+  --color-rarity-rara: #6fd08c;
+  --color-rarity-epica: #9b7be0;
+  --color-rarity-leggendaria: #f2c14e;
 
   /* Font */
   --font-display: 'Teko', sans-serif;

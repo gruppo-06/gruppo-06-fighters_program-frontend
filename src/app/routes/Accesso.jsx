@@ -1,6 +1,7 @@
 /** Accesso e registrazione del giocatore. */
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import Icon from '../../components/Icon.jsx';
 import { login, register } from '../../services/auth.js';
 import './Accesso.css';
 
@@ -21,6 +22,7 @@ export default function Accesso() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [backHref] = useState(publicReferrer);
   const texts = MODES[mode];
 
   const update = (field) => (event) => setForm({ ...form, [field]: event.target.value });
@@ -45,6 +47,11 @@ export default function Accesso() {
 
   return (
     <main className="access">
+      {/* <a> normale (non <Link>): si torna al sito pubblico, fuori dalla SPA */}
+      <a className="access__back" href={backHref}>
+        <Icon name="chevron-left" size={16} />
+        Indietro
+      </a>
       <a className="access__logo" href="/">
         <img src="/images/logo.webp" alt="Fighters Program – Home" width="192" height="64" />
       </a>
@@ -53,6 +60,11 @@ export default function Accesso() {
         <h1 id="access-title" className="access__title">
           {texts.title}
         </h1>
+        {location.state?.sessionExpired && (
+          <p className="access__notice" role="status">
+            La sessione è scaduta: accedi di nuovo per continuare.
+          </p>
+        )}
         <form className="access__form" onSubmit={submit}>
           {mode === 'register' && (
             <label className="access__field">
@@ -133,6 +145,24 @@ export default function Accesso() {
       </section>
     </main>
   );
+}
+
+/**
+ * Destinazione del link "Indietro": la pagina pubblica da cui si è arrivati
+ * (es. fazioni.html → Gioca → accesso), altrimenti la home.
+ * Non si usa history.back(): tornerebbe a una rotta protetta di /app,
+ * che rimanderebbe subito qui.
+ */
+function publicReferrer() {
+  try {
+    const from = new URL(document.referrer);
+    if (from.origin === window.location.origin && !from.pathname.startsWith('/app')) {
+      return from.pathname + from.search + from.hash;
+    }
+  } catch {
+    // referrer vuoto (link diretto, preferito, altro sito)
+  }
+  return '/';
 }
 
 function messageOf(failure, mode) {

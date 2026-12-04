@@ -104,7 +104,7 @@
 }
 
 .amici-feedback--success {
-  color: var(--color-rarity-rara);
+  color: var(--color-success);
 }
 
 .amici-feedback--error {
@@ -183,6 +183,30 @@
 .amici-card__name {
   overflow-wrap: anywhere;
   font-weight: var(--font-weight-semibold);
+}
+
+.amici-card__profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.amici-card__profile:hover .amici-card__name,
+.amici-card__profile:focus-visible .amici-card__name {
+  text-decoration: underline;
+}
+
+.amici-card__profile:focus-visible {
+  outline: 2px solid var(--color-accent-highlight);
+  outline-offset: 2px;
+}
+
+.amici-card__hint {
+  color: var(--color-accent-highlight);
+  font-size: var(--font-size-sm);
 }
 
 /* ---------- Tablet ---------- */

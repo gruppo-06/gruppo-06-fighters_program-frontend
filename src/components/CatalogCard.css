@@ -1,0 +1,118 @@
+/*
+ * Carta del catalogo composta dagli strati (cornice 412×668).
+ * Posizioni degli strati come .fan-card in styles/pages/home.css; testo in cqi (1cqi = 1% della larghezza).
+ */
+.catalog-card {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 412 / 668;
+}
+
+.catalog-card img {
+  position: absolute;
+  display: block;
+}
+
+/* Illustrazione: dietro la cornice, dentro la finestra centrale */
+.catalog-card__art {
+  z-index: 1;
+  top: 10.5%;
+  left: 5%;
+  width: 90%;
+  height: 62%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.catalog-card__frame {
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Emblema di fazione: cerchio in alto a sinistra */
+.catalog-card__faction {
+  z-index: 3;
+  top: 2.5%;
+  left: 4%;
+  width: 22%;
+  height: 13.6%;
+  object-fit: contain;
+}
+
+/* Emblema di classe: parallelogramma in alto a destra */
+.catalog-card__class {
+  z-index: 3;
+  top: 2.3%;
+  left: 73%;
+  width: 23%;
+  height: 12.5%;
+  object-fit: contain;
+}
+
+.catalog-card--leggendaria {
+  filter: drop-shadow(
+    0 0 12px color-mix(in srgb, var(--color-rarity-leggendaria) 55%, transparent)
+  );
+}
+
+/* Nome nel cartiglio in alto */
+.catalog-card__name {
+  position: absolute;
+  z-index: 3;
+  top: 6.6%;
+  left: 29%;
+  width: 43%;
+  overflow: hidden;
+  color: #2b1d12;
+  /* I nomi lunghi si rimpiccioliscono per stare nel cartiglio (--name-len impostata dal componente) */
+  font-size: min(7cqi, calc(43cqi / (var(--name-len, 10) * 0.62)));
+  line-height: 1.1;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Statistiche: valori a destra di ogni casella stampata sulla cornice */
+.catalog-card__stats {
+  margin: 0;
+}
+
+.catalog-card__stat {
+  position: absolute;
+  z-index: 3;
+  width: 12%;
+  text-align: right;
+}
+
+.catalog-card__stat dd {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 9cqi;
+  line-height: 1;
+  text-shadow: 0 0 1cqi #000;
+}
+
+.catalog-card__stat--atk,
+.catalog-card__stat--def {
+  left: 37%;
+}
+
+.catalog-card__stat--vel,
+.catalog-card__stat--crt {
+  left: 79%;
+}
+
+.catalog-card__stat--atk,
+.catalog-card__stat--vel {
+  top: 71%;
+}
+
+.catalog-card__stat--def,
+.catalog-card__stat--crt {
+  top: 79.5%;
+}

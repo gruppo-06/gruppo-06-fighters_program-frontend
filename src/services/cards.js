@@ -45,3 +45,17 @@ export function toFighter(card) {
     lore: card.flavorText,
   };
 }
+
+/** Carta effetto del backend (GET /effect-cards) → oggetto per FighterCard nella variante "effetto". */
+export function toEffectCard(effect) {
+  return {
+    id: effect.code,
+    code: effect.code,
+    number: effect.code,
+    name: effect.name,
+    rarity: 'effetto',
+    image: backendUrl(effect.imageUrl),
+    description: effect.description,
+    stats: {},
+  };
+}

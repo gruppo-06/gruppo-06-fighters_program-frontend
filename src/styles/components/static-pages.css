@@ -46,8 +46,7 @@
 .content-card--highlight {
   border-color: var(--color-accent-primary);
   background:
-    linear-gradient(135deg, rgb(159 65 55 / 14%), transparent 58%),
-    var(--color-background-surface);
+    linear-gradient(135deg, rgb(159 65 55 / 14%), transparent 58%), var(--color-background-surface);
 }
 
 .content-card--wide {

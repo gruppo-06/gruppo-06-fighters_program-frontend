@@ -26,7 +26,11 @@ const RESULTS = {
 
 const MODE_OPTIONS = [
   { value: 'BASE', label: 'Base', hint: 'Solo attacco e difesa' },
-  { value: 'ADVANCED', label: 'Avanzata', hint: 'Velocità, schivata e colpi critici' },
+  {
+    value: 'ADVANCED',
+    label: 'Avanzata',
+    hint: 'Velocità, schivata, colpi critici e carte effetto',
+  },
 ];
 
 const MODE_TAGS = {

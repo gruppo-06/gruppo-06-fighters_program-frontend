@@ -34,10 +34,10 @@ function Reward({ reward, state, isPremium }) {
     iconColor = 'var(--color-accent-link)';
   } else if (reward.type === 'pack') {
     iconName = 'package';
-    iconColor = 'var(--color-rarity-rara)';
+    iconColor = 'var(--color-success)';
   } else if (reward.type === 'skin') {
     iconName = 'shirt';
-    iconColor = 'var(--color-rarity-epica)';
+    iconColor = 'var(--color-rarity-leggendaria)';
   }
 
   return (

@@ -399,11 +399,15 @@
 }
 
 .battle .combatant__flag--dodge {
-  --tag-color: var(--color-rarity-rara);
+  --tag-color: var(--color-success);
 }
 
 .battle .combatant__flag--critical {
   --tag-color: var(--color-accent-highlight);
+}
+
+.battle .combatant__flag--effect {
+  --tag-color: var(--color-rarity-epica);
 }
 
 /* ---------- Cronaca round per round ---------- */

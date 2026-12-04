@@ -11,8 +11,10 @@ import { ApiError, api } from '../../../services/api.js';
 import { FACTIONS, RARITIES, toFighter } from '../../../services/cards.js';
 import DeckCardCell from './DeckCardCell.jsx';
 import DeckPanel from './DeckPanel.jsx';
+import EffectPicker from './EffectPicker.jsx';
 import {
   DECK_SIZE,
+  EFFECTS_PER_DECK,
   MAX_POWER,
   NEW_DECK_ID,
   addBlockReason,
@@ -102,8 +104,9 @@ export default function MazzoEditor() {
       api.get('/me/collection?size=100'),
       isNew ? Promise.resolve(null) : api.get(`/me/decks/${deckId}`),
       api.get('/subcards'),
+      api.get('/me/effect-cards'),
     ]).then(
-      ([collectionPage, deck, subcardCatalog]) => {
+      ([collectionPage, deck, subcardCatalog, ownedEffects]) => {
         if (cancelled) return;
         setResult({
           key: requestKey,
@@ -111,6 +114,7 @@ export default function MazzoEditor() {
           collection: collectionPage?.content ?? [],
           deck,
           subcardCatalog: subcardCatalog ?? [],
+          ownedEffects: ownedEffects ?? [],
         });
       },
       (error) => {
@@ -170,11 +174,12 @@ export default function MazzoEditor() {
       deck={current.deck}
       collection={current.collection}
       subcardCatalog={current.subcardCatalog}
+      ownedEffects={current.ownedEffects}
     />
   );
 }
 
-function DeckEditor({ deckId, deck, collection, subcardCatalog }) {
+function DeckEditor({ deckId, deck, collection, subcardCatalog, ownedEffects }) {
   const navigate = useNavigate();
 
   const [name, setName] = useState(deck?.name ?? 'Nuovo mazzo');
@@ -189,6 +194,8 @@ function DeckEditor({ deckId, deck, collection, subcardCatalog }) {
         .map((card) => [String(card.cardId), card.subcards.map((subcard) => subcard.code).sort()]),
     ),
   );
+
+  const [effects, setEffects] = useState(() => (deck?.effects ?? []).map((effect) => effect.code));
 
   const [query, setQuery] = useState('');
   const [faction, setFaction] = useState(ALL);
@@ -237,12 +244,12 @@ function DeckEditor({ deckId, deck, collection, subcardCatalog }) {
         .sort((a, b) => String(a.cardId).localeCompare(String(b.cardId))),
     [entries, subcards],
   );
-  const cardsKey = JSON.stringify(payloadCards);
+  const cardsKey = JSON.stringify({ cards: payloadCards, effects });
 
   useEffect(() => {
     let cancelled = false;
     const timer = setTimeout(() => {
-      api.post('/me/decks/validate', { cards: payloadCards }).then(
+      api.post('/me/decks/validate', { cards: payloadCards, effects }).then(
         (result) =>
           !cancelled &&
           setCheck({
@@ -258,7 +265,7 @@ function DeckEditor({ deckId, deck, collection, subcardCatalog }) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [cardsKey, payloadCards]);
+  }, [cardsKey, payloadCards, effects]);
 
   const isChecked = check?.key === cardsKey;
   const validation = isChecked
@@ -268,9 +275,10 @@ function DeckEditor({ deckId, deck, collection, subcardCatalog }) {
       }
     : { status: 'pending', violations: [] };
   const serverViolations = validation.violations ?? [];
+  const effectProblems = effects.length === EFFECTS_PER_DECK ? 0 : 1;
   const issueCount =
     validation.status === 'pending' || validation.status === 'error'
-      ? summary.problems.length
+      ? summary.problems.length + effectProblems
       : serverViolations.length;
   const canSave = validation.status === 'valid' && name.trim().length > 0 && !saving;
 
@@ -300,6 +308,12 @@ function DeckEditor({ deckId, deck, collection, subcardCatalog }) {
 
   const subcardsOf = (card) => subcards[String(card.cardId)] ?? [];
 
+  const toggleEffect = (code) =>
+    setEffects((current) => {
+      if (current.includes(code)) return current.filter((value) => value !== code);
+      return current.length < EFFECTS_PER_DECK ? [...current, code].sort() : current;
+    });
+
   const addSubcard = (card, code) => {
     const key = String(card.cardId);
     if (!canAddSubcard(card, subcardsOf(card), code)) return;
@@ -324,7 +338,7 @@ function DeckEditor({ deckId, deck, collection, subcardCatalog }) {
     if (!canSave) return;
     setSaving(true);
     setSaveError(null);
-    const body = { name: name.trim(), cards: payloadCards };
+    const body = { name: name.trim(), cards: payloadCards, effects };
     try {
       if (deckId) await api.put(`/me/decks/${deckId}`, body);
       else await api.post('/me/decks', body);
@@ -353,6 +367,12 @@ function DeckEditor({ deckId, deck, collection, subcardCatalog }) {
               value={summary.power}
               max={MAX_POWER}
               className={`deck-meter ${summary.power > MAX_POWER ? 'is-over' : ''}`}
+            />
+            <MeterStat
+              label="Effetti"
+              value={effects.length}
+              max={EFFECTS_PER_DECK}
+              className="deck-meter"
             />
           </div>
 
@@ -446,6 +466,8 @@ function DeckEditor({ deckId, deck, collection, subcardCatalog }) {
               ))}
             </ul>
           )}
+
+          <EffectPicker owned={ownedEffects} selected={effects} onToggle={toggleEffect} />
         </section>
 
         <DeckPanel

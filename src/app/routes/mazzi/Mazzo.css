@@ -50,7 +50,7 @@
 
 .deck-bar__meters {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 10rem));
+  grid-template-columns: repeat(3, minmax(0, 10rem));
   gap: var(--space-6);
   width: 100%;
 }
@@ -387,7 +387,7 @@
 }
 
 .deck-panel__valid {
-  color: var(--color-rarity-rara);
+  color: var(--color-success);
   font-size: var(--font-size-sm);
 }
 
@@ -600,7 +600,7 @@
 }
 
 .deck-panel__saved {
-  color: var(--color-rarity-rara);
+  color: var(--color-success);
 }
 
 .deck-panel__saved:empty {
@@ -692,4 +692,25 @@
   .deck-panel {
     flex-basis: 26.25rem; /* 420px */
   }
+}
+
+/* ---------- Carte effetto del mazzo ---------- */
+.deck-effects {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.deck-effects__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.deck-effects__grid .button {
+  width: 100%;
+  justify-content: center;
 }

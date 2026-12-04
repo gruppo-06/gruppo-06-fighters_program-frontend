@@ -1,5 +1,6 @@
 /** Collezione del giocatore (Figma: COLLEZIONE + modale DETTAGLIO CARTA). */
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import CardDetail from '../../components/CardDetail.jsx';
 import Chip, { ChipSelect } from '../../components/Chip.jsx';
 import FighterCard from '../../components/FighterCard.jsx';
@@ -45,6 +46,7 @@ const SORTERS = {
 const SORT_OPTIONS = Object.entries(SORTERS).map(([value, { label }]) => ({ value, label }));
 
 export default function Collezione() {
+  const navigate = useNavigate();
   // null finché non arrivano le risposte del backend
   const [catalog, setCatalog] = useState(null);
   const [collection, setCollection] = useState(null);
@@ -107,8 +109,11 @@ export default function Collezione() {
   // TODO: aprire l'editor dei mazzi con la carta selezionata (pagina Mazzi)
   function handleAddToDeck() {}
 
-  // TODO: avviare una proposta di scambio con la carta selezionata (pagina Scambi)
-  function handleProposeTrade() {}
+  // Apre la pagina Scambi con la carta già scelta: da offrire se posseduta, altrimenti da chiedere
+  function handleProposeTrade(card) {
+    const side = card.owned ? 'offri' : 'chiedi';
+    navigate(`/scambi?${side}=${encodeURIComponent(card.number)}`);
+  }
 
   return (
     <div className="container collection">

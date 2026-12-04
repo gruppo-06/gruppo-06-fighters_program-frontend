@@ -1,0 +1,101 @@
+/* Area scorrevole senza barra del browser: sfumature e frecce ai bordi. */
+
+.scroll-area {
+  --scroll-area-bg: var(--color-background-surface-sunken);
+  --scroll-area-fade: 3.5rem;
+  position: relative;
+  min-height: 0;
+}
+
+.scroll-area__viewport {
+  overflow-y: auto;
+  scrollbar-width: none; /* Firefox */
+}
+
+/* Chrome, Edge, Safari */
+.scroll-area__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sfumature: dicono che c'è altro contenuto da quella parte */
+.scroll-area::before,
+.scroll-area::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  height: var(--scroll-area-fade);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+
+.scroll-area::before {
+  top: 0;
+  background: linear-gradient(to bottom, var(--scroll-area-bg), transparent);
+}
+
+.scroll-area::after {
+  bottom: 0;
+  background: linear-gradient(to top, var(--scroll-area-bg), transparent);
+}
+
+.scroll-area.can-up::before,
+.scroll-area.can-down::after {
+  opacity: 1;
+}
+
+/* Frecce rotonde centrate sul bordo */
+.scroll-area__arrow {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 0;
+  transition:
+    opacity var(--transition),
+    background-color var(--transition),
+    border-color var(--transition),
+    scale var(--transition);
+}
+
+.scroll-area__arrow--up {
+  top: var(--space-2);
+}
+
+.scroll-area__arrow--up svg {
+  rotate: 180deg;
+}
+
+.scroll-area__arrow--down {
+  bottom: var(--space-2);
+}
+
+.scroll-area.can-up .scroll-area__arrow--up,
+.scroll-area.can-down .scroll-area__arrow--down {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.scroll-area__arrow:hover {
+  border-color: var(--color-accent-highlight);
+  color: var(--color-accent-highlight);
+  scale: 1.08;
+}
+
+.scroll-area__arrow:focus-visible {
+  outline: 2px solid var(--color-accent-highlight);
+  outline-offset: 2px;
+}

@@ -6,9 +6,9 @@ import { login, register } from '../../services/auth.js';
 import './Accesso.css';
 
 const MODES = {
-  login: { title: 'Bentornato', action: 'Accedi', switchLabel: 'Non hai un account? Registrati' },
+  login: { heading: 'Accesso', action: 'Accedi', switchLabel: 'Non hai un account? Registrati' },
   register: {
-    title: 'Unisciti al torneo',
+    heading: 'Registrazione',
     action: 'Crea account',
     switchLabel: 'Hai già un account? Accedi',
   },
@@ -19,9 +19,9 @@ export default function Accesso() {
   const location = useLocation();
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ nickname: '', email: '', password: '' });
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [backHref] = useState(publicReferrer);
   const texts = MODES[mode];
 
@@ -46,7 +46,7 @@ export default function Accesso() {
   }
 
   return (
-    <main className="access">
+    <main className={`access access--${mode}`}>
       {/* <a> normale (non <Link>): si torna al sito pubblico, fuori dalla SPA */}
       <a className="access__back" href={backHref}>
         <Icon name="chevron-left" size={16} />
@@ -55,16 +55,15 @@ export default function Accesso() {
       <a className="access__logo" href="/">
         <img src="/images/logo.webp" alt="Fighters Program – Home" width="192" height="64" />
       </a>
+      {location.state?.sessionExpired && (
+        <p className="access__notice" role="status">
+          La sessione è scaduta: accedi di nuovo per continuare.
+        </p>
+      )}
       <section className="access__panel" aria-labelledby="access-title">
-        <p className="eyebrow">Area giocatore</p>
-        <h1 id="access-title" className="access__title">
-          {texts.title}
+        <h1 id="access-title" className="visually-hidden">
+          {texts.heading}
         </h1>
-        {location.state?.sessionExpired && (
-          <p className="access__notice" role="status">
-            La sessione è scaduta: accedi di nuovo per continuare.
-          </p>
-        )}
         <form className="access__form" onSubmit={submit}>
           {mode === 'register' && (
             <label className="access__field">
@@ -89,40 +88,29 @@ export default function Accesso() {
               required
             />
           </label>
-          <label className="access__field">
-            <span>Password</span>
-            <span className="access__password-control">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                value={form.password}
-                onChange={update('password')}
-                minLength={mode === 'register' ? 8 : undefined}
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                required
-              />
-              <button
-                className="access__password-toggle"
-                type="button"
-                aria-label={showPassword ? 'Nascondi password' : 'Mostra password'}
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M2.25 12s3.5-6 9.75-6 9.75 6 9.75 6-3.5 6-9.75 6-9.75-6-9.75-6Z" />
-                  <circle cx="12" cy="12" r="2.5" />
-                  {showPassword && <path d="m4 4 16 16" />}
-                </svg>
-              </button>
-            </span>
-          </label>
+          <div className="access__field access__field--password">
+            <label className="access__field-label" htmlFor="access-password">
+              Password
+            </label>
+            <input
+              id="access-password"
+              type={passwordVisible ? 'text' : 'password'}
+              value={form.password}
+              onChange={update('password')}
+              minLength={mode === 'register' ? 8 : undefined}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              required
+            />
+            <button
+              className="access__password-toggle"
+              type="button"
+              aria-label={passwordVisible ? 'Nascondi password' : 'Mostra password'}
+              aria-pressed={passwordVisible}
+              onClick={() => setPasswordVisible((visible) => !visible)}
+            >
+              {passwordVisible ? 'Nascondi' : 'Mostra'}
+            </button>
+          </div>
           {error && (
             <p className="access__error" role="alert">
               {error}

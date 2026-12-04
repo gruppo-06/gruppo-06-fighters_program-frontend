@@ -16,6 +16,8 @@ export const MAX_POWER = 18;
 export const MAX_COPIES = 2;
 export const MAX_EPIC = 2;
 export const MAX_LEGENDARY = 1;
+/** Carte effetto che ogni mazzo deve avere (regola del backend game.deck.effect-cards). */
+export const EFFECTS_PER_DECK = 2;
 
 /** Punti forza di una carta in base alla rarità. */
 export const CARD_POWER = {

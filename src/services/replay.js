@@ -8,8 +8,8 @@
 import { modifiedStats } from '../app/routes/mazzi/deckRules.js';
 import { cardImageUrl, toFighter } from './cards.js';
 
-/** Punti vita iniziali del backend. */
-const STARTING_HEALTH = 500;
+/** Punti vita iniziali delle partite registrate prima che il log li riportasse. */
+const LEGACY_STARTING_HEALTH = 500;
 
 const MODE_LABELS = {
   BASE: 'Partita base',
@@ -30,6 +30,21 @@ function findSnapshot(deck, fighter) {
   const byPosition = deck?.[fighter?.deckPosition];
   if (byPosition && byPosition.code === fighter.cardCode) return byPosition;
   return deck?.find((snapshot) => snapshot.code === fighter?.cardCode) ?? null;
+}
+
+/** Come findSnapshot, ma cerca anche nel mazzo avversario: con Match Up i giocatori si scambiano le carte. */
+function findInDecks(ownDeck, otherDeck, fighter) {
+  return findSnapshot(ownDeck, fighter) ?? findSnapshot(otherDeck, fighter);
+}
+
+/** Nomi delle carte effetto dei due mazzi, per codice. */
+function effectNamesOf(replay) {
+  return Object.fromEntries(
+    [...(replay.challengerEffects ?? []), ...(replay.opponentEffects ?? [])].map((effect) => [
+      effect.code,
+      effect.name,
+    ]),
+  );
 }
 
 /** Snapshot del mazzo → fighter per FighterCard. */
@@ -65,10 +80,10 @@ function applySubcards(snapshot, catalog) {
 
 /**
  * Fighter di un round, con i danni subiti, l'eventuale KO e, nelle partite
- * avanzate, primo colpo, schivata e colpo critico di questo fighter.
+ * avanzate, primo colpo, schivata, colpo critico ed effetti di questo fighter.
  */
-function toCombatant(deck, fighter, damage, ko) {
-  const snapshot = findSnapshot(deck, fighter);
+function toCombatant(ownDeck, otherDeck, fighter, damage, ko, effectNames) {
+  const snapshot = findInDecks(ownDeck, otherDeck, fighter);
   if (!snapshot) {
     throw new Error(`Carta ${fighter.cardCode} non trovata nel mazzo del replay.`);
   }
@@ -79,6 +94,10 @@ function toCombatant(deck, fighter, damage, ko) {
     first: Boolean(fighter.struckFirst),
     dodged: Boolean(fighter.dodged),
     critical: Boolean(fighter.criticalHit),
+    comboHits: fighter.hits > 1 ? fighter.hits : 0,
+    directHealthDamage: fighter.directHealthDamage ?? 0,
+    reflectedDamage: fighter.reflectedDamage ?? 0,
+    effects: (fighter.activeEffects ?? []).map((code) => effectNames[code] ?? code),
   };
 }
 
@@ -125,6 +144,7 @@ export function toBattle(replay, myNickname, subcardCatalog = []) {
   const opponentNickname = me === 'ONE' ? replay.opponentNickname : replay.challengerNickname;
   const meDeck = decks[me];
   const opponentDeck = decks[opponent];
+  const effectNames = effectNamesOf(replay);
   const defeated = { me: 0, opponent: 0 };
 
   const events = log.turns.map((turn) => {
@@ -143,12 +163,21 @@ export function toBattle(replay, myNickname, subcardCatalog = []) {
     return {
       turn: turn.turnNumber,
       round: turn.roundNumber,
-      me: toCombatant(meDeck, meFighter, opponentFighter.damageDealt, meKnockedOut),
+      me: toCombatant(
+        meDeck,
+        opponentDeck,
+        meFighter,
+        opponentFighter.damageDealt,
+        meKnockedOut,
+        effectNames,
+      ),
       opponent: toCombatant(
         opponentDeck,
+        meDeck,
         opponentFighter,
         meFighter.damageDealt,
         opponentKnockedOut,
+        effectNames,
       ),
       log: turn.narration,
       state: {
@@ -166,7 +195,9 @@ export function toBattle(replay, myNickname, subcardCatalog = []) {
   });
 
   const cards = summary.cards.map((card) => {
-    const snapshot = findSnapshot(card.player === 'ONE' ? decks.ONE : decks.TWO, card);
+    const ownDeck = card.player === 'ONE' ? decks.ONE : decks.TWO;
+    const otherDeck = card.player === 'ONE' ? decks.TWO : decks.ONE;
+    const snapshot = findInDecks(ownDeck, otherDeck, card);
     if (!snapshot) {
       throw new Error(`Carta ${card.cardCode} non trovata nel mazzo del replay.`);
     }
@@ -182,10 +213,18 @@ export function toBattle(replay, myNickname, subcardCatalog = []) {
     mode: MODE_LABELS[mode] ?? mode,
     advanced: mode === 'ADVANCED',
     maxTurns: summary.totalTurns,
-    startingHp: STARTING_HEALTH,
+    startingHp: log.startingHealth || LEGACY_STARTING_HEALTH,
     players: {
-      me: { username: meNickname, deck: meDeck },
-      opponent: { username: opponentNickname, deck: opponentDeck },
+      me: {
+        username: meNickname,
+        deck: meDeck,
+        effects: (me === 'ONE' ? replay.challengerEffects : replay.opponentEffects) ?? [],
+      },
+      opponent: {
+        username: opponentNickname,
+        deck: opponentDeck,
+        effects: (me === 'ONE' ? replay.opponentEffects : replay.challengerEffects) ?? [],
+      },
     },
     events,
     result: {

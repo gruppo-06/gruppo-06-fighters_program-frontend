@@ -406,6 +406,10 @@
   --tag-color: var(--color-accent-highlight);
 }
 
+.battle .combatant__flag--effect {
+  --tag-color: var(--color-rarity-epica);
+}
+
 /* ---------- Cronaca round per round ---------- */
 .battle-log {
   display: flex;

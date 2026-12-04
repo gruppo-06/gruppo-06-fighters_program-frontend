@@ -135,9 +135,9 @@
 }
 
 .pass-level.is-claimed .pass-level__number {
-  border-color: var(--color-rarity-rara);
-  background: color-mix(in srgb, var(--color-rarity-rara) 12%, transparent);
-  color: var(--color-rarity-rara);
+  border-color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+  color: var(--color-success);
 }
 
 .pass-level__rewards {
@@ -163,7 +163,7 @@
 }
 
 .pass-level__label--premium {
-  color: var(--color-rarity-epica);
+  color: var(--color-rarity-leggendaria);
 }
 
 /* ---------- Ricompensa ---------- */
@@ -188,10 +188,10 @@
 }
 
 .pass-reward--premium {
-  border-color: var(--color-rarity-epica);
+  border-color: var(--color-rarity-leggendaria);
   background: color-mix(
     in srgb,
-    var(--color-rarity-epica) 5%,
+    var(--color-rarity-leggendaria) 5%,
     var(--color-background-surface-sunken)
   );
 }
@@ -209,9 +209,9 @@
 }
 
 .pass-reward.is-claimed .pass-reward__icon {
-  border-color: var(--color-rarity-rara);
-  background: color-mix(in srgb, var(--color-rarity-rara) 12%, transparent);
-  color: var(--color-rarity-rara);
+  border-color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+  color: var(--color-success);
 }
 
 .pass-reward.is-current .pass-reward__icon {
@@ -229,7 +229,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  color: var(--color-rarity-rara);
+  color: var(--color-success);
   pointer-events: none;
 }
 
@@ -259,7 +259,7 @@
 
 .pass-reward__premium-badge {
   font-size: var(--font-size-xs);
-  color: var(--color-rarity-epica);
+  color: var(--color-rarity-leggendaria);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -300,8 +300,8 @@
   z-index: -1;
   background: linear-gradient(
     to right,
-    color-mix(in srgb, var(--color-rarity-epica) 15%, transparent) 0%,
-    color-mix(in srgb, var(--color-rarity-epica) 5%, transparent) 50%,
+    color-mix(in srgb, var(--color-rarity-leggendaria) 15%, transparent) 0%,
+    color-mix(in srgb, var(--color-rarity-leggendaria) 5%, transparent) 50%,
     transparent 100%
   );
 }

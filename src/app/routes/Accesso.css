@@ -1,13 +1,33 @@
 .access {
+  position: relative;
   display: grid;
   place-items: center;
   align-content: center;
   gap: var(--space-8);
   min-height: 100vh;
-  padding: var(--space-8) var(--space-4);
+  /* Sopra c'è spazio per il link "Indietro" */
+  padding: var(--space-16) var(--space-4) var(--space-8);
   background:
     radial-gradient(circle at 50% 0%, var(--color-accent-primary-dark), transparent 60%),
     var(--color-background-page);
+}
+
+.access__back {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.access__back:hover {
+  color: var(--color-text-primary);
 }
 
 .access__panel {
@@ -31,6 +51,11 @@
   font-size: var(--font-size-5xl);
   line-height: var(--line-height-display);
   text-transform: uppercase;
+}
+
+.access__notice {
+  margin-block: calc(-1 * var(--space-2)) var(--space-4);
+  color: var(--color-text-secondary);
 }
 
 .access__form {

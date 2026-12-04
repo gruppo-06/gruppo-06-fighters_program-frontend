@@ -104,7 +104,7 @@
 }
 
 .amici-feedback--success {
-  color: var(--color-rarity-rara);
+  color: var(--color-success);
 }
 
 .amici-feedback--error {

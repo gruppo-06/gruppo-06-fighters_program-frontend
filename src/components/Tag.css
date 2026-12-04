@@ -37,7 +37,7 @@
 }
 
 .tag--success {
-  --tag-color: var(--color-rarity-rara);
+  --tag-color: var(--color-success);
   background: transparent;
 }
 

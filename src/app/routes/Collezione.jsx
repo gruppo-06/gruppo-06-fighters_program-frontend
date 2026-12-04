@@ -4,13 +4,11 @@ import CardDetail from '../../components/CardDetail.jsx';
 import Chip, { ChipSelect } from '../../components/Chip.jsx';
 import FighterCard from '../../components/FighterCard.jsx';
 import MeterStat from '../../components/MeterStat.jsx';
-import Placeholder from '../../components/Placeholder.jsx';
 import { RARITY_LABELS } from '../../components/rarity.js';
 import SearchField from '../../components/SearchField.jsx';
 import Tag from '../../components/Tag.jsx';
 import { api } from '../../services/api.js';
-import { CLASSES, FACTIONS, RARITIES, toFighter } from '../../services/cards.js';
-import { PREVIEW_EFFECTS } from '../../data/previewEffects.js';
+import { CLASSES, FACTIONS, RARITIES, toEffectCard, toFighter } from '../../services/cards.js';
 import './Collezione.css';
 
 const ALL = '';
@@ -213,27 +211,7 @@ export default function Collezione() {
         )}
       </section>
 
-      {/* Anteprima Carte Effetto */}
-      <Placeholder
-        eyebrow="Anteprima — dati di esempio"
-        title="Carte Effetto"
-        description="Questa sezione mostra un'anteprima delle future Carte Effetto. Non sono ancora ottenibili nel gioco."
-      >
-        <ul
-          className="collection-grid preview-effects-grid"
-          role="list"
-          aria-label="Carte Effetto di anteprima"
-        >
-          {PREVIEW_EFFECTS.map((card) => (
-            <li key={card.number} className="collection-cell">
-              <div className="collection-cell__card">
-                <FighterCard fighter={card} owned={false} />
-              </div>
-              <p className="collection-cell__missing">Anteprima</p>
-            </li>
-          ))}
-        </ul>
-      </Placeholder>
+      <EffectCards />
 
       <CardDetail
         card={selectedCard}
@@ -242,5 +220,65 @@ export default function Collezione() {
         onProposeTrade={handleProposeTrade}
       />
     </div>
+  );
+}
+
+/** Le carte effetto del catalogo, con quelle possedute dal giocatore in evidenza. */
+function EffectCards() {
+  // null finché non arrivano le risposte del backend
+  const [effects, setEffects] = useState(null);
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([api.get('/effect-cards'), api.get('/me/effect-cards')])
+      .then(([catalog, owned]) => {
+        if (cancelled) return;
+        const ownedCodes = new Set(owned.map((effect) => effect.code));
+        setEffects(catalog.map((effect) => ({ effect, owned: ownedCodes.has(effect.code) })));
+      })
+      .catch(() => !cancelled && setLoadError(true));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const ownedCount = effects?.filter((item) => item.owned).length ?? 0;
+
+  return (
+    <section className="collection-effects" aria-labelledby="collection-effects-title">
+      <header className="collection-effects__header">
+        <p className="eyebrow">Modalità avanzata</p>
+        <h2 id="collection-effects-title" className="collection-effects__title">
+          Carte effetto
+        </h2>
+        {effects && (
+          <p className="collection-effects__count">
+            Ne possiedi {ownedCount} su {effects.length}: ogni mazzo ne usa 2.
+          </p>
+        )}
+      </header>
+
+      {loadError ? (
+        <p role="alert">Impossibile caricare le carte effetto. Riprova più tardi.</p>
+      ) : effects === null ? (
+        <p role="status">Caricamento delle carte effetto…</p>
+      ) : (
+        <ul className="collection-grid" role="list" aria-label="Carte effetto">
+          {effects.map(({ effect, owned }) => (
+            <li key={effect.code} className="collection-cell">
+              <div className="collection-cell__card">
+                <FighterCard fighter={toEffectCard(effect)} owned={owned} />
+              </div>
+              {owned ? (
+                <Tag tone="success">Posseduta</Tag>
+              ) : (
+                <p className="collection-cell__missing">Non posseduta</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

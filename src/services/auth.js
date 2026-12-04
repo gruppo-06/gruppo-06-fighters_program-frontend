@@ -9,8 +9,8 @@ export function isLoggedIn() {
 }
 
 export async function login(email, password) {
-  const { accessToken } = await api.post('/auth/login', { email, password });
-  setToken(accessToken);
+  const { accessToken, expiresIn } = await api.post('/auth/login', { email, password });
+  setToken(accessToken, expiresIn);
 }
 
 export async function register(nickname, email, password) {

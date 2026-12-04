@@ -138,14 +138,58 @@
   height: calc(500px * var(--fan-scale));
 }
 
+/*
+ * --lift-*: valori dell'effetto hover (sotto), a riposo neutri.
+ * --glow: colore dell'alone, quello della cornice (default: comune).
+ */
 .fan-card {
+  --lift-y: 0px;
+  --lift-scale: 1;
+  --lift-rotate: 1;
+  --glow: var(--color-rarity-comune);
   position: absolute;
   top: 50%;
   left: 50%;
   width: 256px;
   aspect-ratio: 412 / 668;
-  transform: translate(-50%, -50%) translateX(calc(var(--x) * var(--fan-scale))) rotate(var(--r))
-    scale(var(--fan-scale));
+  transform: translate(-50%, -50%) translateX(calc(var(--x) * var(--fan-scale)))
+    translateY(calc(var(--lift-y) * var(--fan-scale))) rotate(calc(var(--r) * var(--lift-rotate)))
+    scale(calc(var(--fan-scale) * var(--lift-scale)));
+  /* Stessa lista di drop-shadow a riposo e in hover, così il filtro si anima */
+  filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);
+  transition:
+    transform 250ms ease-out,
+    filter 250ms ease-out;
+}
+
+/* Alone dello stesso colore della cornice (i token di rarità coincidono con le cornici) */
+.fan-card--rara {
+  --glow: var(--color-rarity-rara);
+}
+
+.fan-card--epica {
+  --glow: var(--color-rarity-epica);
+}
+
+.fan-card--leggendaria {
+  --glow: var(--color-rarity-leggendaria);
+}
+
+/*
+ * Hover: la carta si solleva, si ingrandisce, si raddrizza a metà e si illumina
+ * del colore della sua rarità. drop-shadow segue la sagoma della cornice.
+ * Solo con un mouse: sui touch l'hover resterebbe "incastrato" dopo il tocco.
+ */
+@media (hover: hover) and (pointer: fine) {
+  /* .card-fan davanti: deve vincere sugli z-index :nth-child più sotto */
+  .card-fan .fan-card:hover {
+    --lift-y: -32px;
+    --lift-scale: 1.1;
+    --lift-rotate: 0.5;
+    z-index: 10;
+    filter: drop-shadow(0 0 10px var(--glow))
+      drop-shadow(0 0 32px color-mix(in srgb, var(--glow) 55%, transparent));
+  }
 }
 
 /* Le carte centrali stanno sopra quelle esterne */

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Regolamento – Fighters Program</title>
+    <meta
+      name="description"
+      content="Il regolamento ufficiale di Fighters Program: preparazione del mazzo, turni, tipi di carte e condizioni di vittoria."
+    />
+    <link rel="canonical" href="https://www.example.com/regolamento.html" />
+
+    <!-- Open Graph (TODO: sostituire example.com con il dominio reale) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Fighters Program" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:title" content="Regolamento – Fighters Program" />
+    <meta
+      property="og:description"
+      content="Il regolamento ufficiale di Fighters Program: preparazione del mazzo, turni, tipi di carte e condizioni di vittoria."
+    />
+    <meta property="og:url" content="https://www.example.com/regolamento.html" />
+    <meta property="og:image" content="https://www.example.com/images/og-default.png" />
+
+    <link rel="icon" type="image/jpeg" href="/images/favicon.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600&family=Teko:wght@600&display=swap"
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="site-logo" href="/">
+          <img src="/images/logo.webp" alt="Fighters Program" width="144" height="48" />
+        </a>
+
+        <nav class="site-nav" aria-label="Navigazione principale">
+          <ul role="list">
+            <li><a href="/app/negozio">Negozio</a></li>
+            <li><a href="/app/collezione">Collezione</a></li>
+            <li><a href="/app/mazzi">Mazzi</a></li>
+            <li><a href="/app/scambi">Scambi</a></li>
+            <li><a href="/app/sfide">Sfide</a></li>
+            <li><a href="/app/trofei">Trofei</a></li>
+            <a class="button" href="/app/login">Gioca</a>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenuto" class="container">
+      <header class="page-intro">
+        <h1>Regolamento di gioco</h1>
+        <p>Conosci le regole. Prepara il mazzo. Affronta la sfida.</p>
+        <p>
+          Benvenuto nel regolamento ufficiale di Fighters Program. In questa guida troverai le
+          informazioni necessarie per conoscere le carte, comprendere le meccaniche di combattimento
+          e prepararti alle sfide.
+        </p>
+      </header>
+
+      <section class="static-section" aria-labelledby="s1">
+        <h2 id="s1">1. Obiettivo del gioco</h2>
+        <div class="content-card">
+          <p>
+            L'obiettivo di Fighters Program è sconfiggere il proprio avversario attraverso una
+            combinazione strategica di carte Fighter.
+          </p>
+          <p>Nella modalità base, la vittoria si ottiene esaurendo i punti vita dell'avversario.</p>
+          <p>
+            Le battaglie vengono simulate automaticamente dal sistema: il tuo compito è preparare il
+            mazzo prima dell'inizio della sfida.
+          </p>
+        </div>
+      </section>
+
+      <section class="static-section" aria-labelledby="s2">
+        <h2 id="s2">2. Le carte Fighter</h2>
+        <div class="content-card">
+          <p>I Fighter sono i combattenti che costituiscono la tua collezione e il tuo mazzo.</p>
+          <p>Ogni carta è caratterizzata da:</p>
+          <ul>
+            <li>Nome del Fighter.</li>
+            <li>Confederazione di appartenenza.</li>
+            <li>Classe di combattimento.</li>
+            <li>Livello di rarità.</li>
+            <li>Statistiche di combattimento.</li>
+          </ul>
+          <p>Conoscere queste caratteristiche è fondamentale per costruire un mazzo efficace.</p>
+        </div>
+      </section>
+
+      <section class="static-section" aria-labelledby="s3">
+        <h2 id="s3">3. Le statistiche</h2>
+        <div class="content-grid">
+          <article class="content-card">
+            <h3>ATK – Attacco</h3>
+            <p>Indica la capacità del Fighter di infliggere danni all'avversario.</p>
+          </article>
+          <article class="content-card">
+            <h3>DEF – Difesa</h3>
+            <p>
+              Rappresenta la quantità di danni che un Fighter può subire prima di essere sconfitto.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>VEL – Velocità</h3>
+            <p>
+              Determina l'ordine di attacco e contribuisce alla probabilità di schivare nella
+              modalità avanzata.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>CRT – Critico</h3>
+            <p>
+              Influisce sulla probabilità di effettuare un colpo critico nella modalità avanzata.
+            </p>
+          </article>
+          <article class="content-card content-card--wide">
+            <p>Nella modalità base vengono utilizzate esclusivamente le statistiche ATK e DEF.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="static-section" aria-labelledby="s4">
+        <h2 id="s4">4. Le classi</h2>
+        <p>Ogni Fighter appartiene a una delle cinque classi di combattimento.</p>
+        <div class="content-grid">
+          <article class="content-card">
+            <h3>Assassini</h3>
+            <p>
+              Combattenti rapidi e agili, specializzati nella velocità, ma caratterizzati da una
+              resistenza inferiore.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>Colossi</h3>
+            <p>Fighter dotati di elevata potenza offensiva, ma con una velocità ridotta.</p>
+          </article>
+          <article class="content-card">
+            <h3>Combattenti</h3>
+            <p>Personaggi versatili, caratterizzati da un equilibrio tra le diverse statistiche.</p>
+          </article>
+          <article class="content-card">
+            <h3>Sentinelle</h3>
+            <p>Fighter specializzati nella difesa e nella resistenza ai danni.</p>
+          </article>
+          <article class="content-card">
+            <h3>Specialisti</h3>
+            <p>
+              Combattenti caratterizzati da una buona resistenza e da un'elevata probabilità di
+              colpo critico, a fronte di un attacco inferiore.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="static-section" aria-labelledby="s5">
+        <h2 id="s5">5. Le rarità</h2>
+        <div class="content-card">
+          <p>Le carte Fighter sono suddivise in quattro livelli di rarità:</p>
+          <ul>
+            <li>Comune: cornice grigia.</li>
+            <li>Rara: cornice blu.</li>
+            <li>Epica: cornice arancione.</li>
+            <li>Leggendaria: cornice viola.</li>
+          </ul>
+          <p>
+            Una rarità superiore corrisponde mediamente a una maggiore forza del Fighter, ma non
+            garantisce automaticamente la vittoria. La classe, le caratteristiche dell'avversario e
+            la preparazione strategica possono influenzare l'esito dello scontro.
+          </p>
+        </div>
+      </section>
+
+      <section class="static-section" aria-labelledby="s6">
+        <h2 id="s6">6. Le Confederazioni</h2>
+        <div class="content-card">
+          <p>
+            Ogni Fighter appartiene a una delle cinque Confederazioni. Il sistema dei vantaggi segue
+            un ciclo preciso:
+          </p>
+          <ul>
+            <li>Euroatlantica ha vantaggio contro Eurasiatica.</li>
+            <li>Eurasiatica ha vantaggio contro Africana.</li>
+            <li>Africana ha vantaggio contro Panamericana.</li>
+            <li>Panamericana ha vantaggio contro Indo-Pacifica.</li>
+            <li>Indo-Pacifica ha vantaggio contro Euroatlantica.</li>
+          </ul>
+          <p>
+            Durante il playtest della modalità base, il Fighter favorito riceve un bonus provvisorio
+            del 5% al proprio ATK. Negli altri abbinamenti viene utilizzato il valore di attacco
+            riportato sulla carta.
+          </p>
+        </div>
+      </section>
+
+      <section class="static-section" aria-labelledby="s7">
+        <h2 id="s7">7. Preparazione della partita</h2>
+        <div class="content-card">
+          <p>
+            Prima di affrontare una sfida, il giocatore deve preparare il proprio mazzo selezionando
+            i Fighter disponibili nella sua collezione.
+          </p>
+          <p>
+            Una volta accettata la sfida, il sistema mescola automaticamente i mazzi e avvia la
+            simulazione. Ogni giocatore inizia la partita con i propri punti vita e schiera il primo
+            Fighter del mazzo.
+          </p>
+        </div>
+      </section>
+
+      <section class="static-section" aria-labelledby="s8">
+        <h2 id="s8">8. Svolgimento della modalità base</h2>
+        <div class="content-grid">
+          <article class="content-card">
+            <h3>Fase 1 – Schieramento</h3>
+            <p>
+              Entrambi i giocatori pescano il primo Fighter. Ogni carta entra in gioco con il
+              proprio valore iniziale di DEF.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>Fase 2 – Attacco</h3>
+            <p>
+              I due Fighter attaccano contemporaneamente. Il danno inflitto riduce la DEF residua
+              dell'avversario.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>Fase 3 – Risoluzione</h3>
+            <p>
+              Se entrambi i Fighter sopravvivono, lo scontro continua nel round successivo. Quando
+              la DEF di un Fighter raggiunge zero, il combattente viene dichiarato KO.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>Fase 4 – Danno al giocatore</h3>
+            <p>
+              Se soltanto uno dei due Fighter viene sconfitto, il danno eccedente la sua DEF residua
+              viene sottratto ai punti vita del giocatore che lo controlla. In caso di doppio KO,
+              nessuno dei due giocatori perde punti vita.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>Fase 5 – Nuovo Fighter</h3>
+            <p>
+              Il giocatore che ha perso il proprio Fighter pesca la carta successiva. Il Fighter
+              sopravvissuto rimane in campo mantenendo la DEF residua.
+            </p>
+          </article>
+          <article class="content-card">
+            <h3>Fase 6 – Conclusione</h3>
+            <p>
+              La partita prosegue fino all'esaurimento dei punti vita di uno dei giocatori. Le
+              condizioni di conclusione per esaurimento del mazzo o raggiungimento del limite di
+              turni sono ancora in fase di definizione.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="static-section" aria-labelledby="s9">
+        <h2 id="s9">9. Duello avanzato</h2>
+        <div class="content-card">
+          <p>
+            Il duello avanzato è una modalità separata che introduce ulteriori meccaniche di
+            combattimento.
+          </p>
+          <ul>
+            <li>
+              A differenza della modalità base, vengono utilizzate tutte e quattro le statistiche
+              del Fighter.
+            </li>
+            <li>
+              Il Fighter con la VEL maggiore attacca per primo. In caso di parità di VEL,
+              l'iniziativa viene assegnata tramite sorteggio.
+            </li>
+            <li>Ogni attacco può essere schivato.</li>
+            <li>Il danno può variare del 15% rispetto all'ATK.</li>
+            <li>Un colpo critico moltiplica il danno per 1,5.</li>
+            <li>Un Fighter sconfitto non può contrattaccare.</li>
+            <li>Il duello termina quando uno dei due Fighter raggiunge zero DEF.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="static-section" aria-labelledby="s10">
+        <h2 id="s10">10. Le sottocarte</h2>
+        <div class="content-card">
+          <p>
+            Nella modalità avanzata è previsto un sistema di sottocarte che permette di
+            personalizzare la preparazione dei Fighter.
+          </p>
+          <p>Le sottocarte sono suddivise in tre categorie: Danno, Difesa ed Effetto.</p>
+          <ul>
+            <li>Comune: fino a tre sottocarte, una per categoria.</li>
+            <li>Rara: fino a due sottocarte, una Danno o Difesa e una Effetto.</li>
+            <li>Epica: fino a una sottocarta Effetto.</li>
+            <li>
+              Leggendaria: nessuna sottocarta, ma un'abilità esclusiva prevista per il capitano.
+            </li>
+          </ul>
+          <p>
+            Le abilità esclusive e gli effetti specifici sono ancora in fase di sviluppo e
+            bilanciamento.
+          </p>
+        </div>
+      </section>
+
+      <section class="static-section" aria-labelledby="s11">
+        <h2 id="s11">11. Aggiornamenti del regolamento</h2>
+        <div class="content-card">
+          <p>
+            Fighters Program è un progetto in evoluzione. Alcune meccaniche, statistiche e
+            condizioni di gioco possono essere modificate in seguito alle attività di testing e
+            bilanciamento.
+          </p>
+          <p>Consulta periodicamente questa pagina per conoscere le regole aggiornate.</p>
+        </div>
+      </section>
+
+      <section class="static-section content-card content-card--highlight">
+        <a class="button" href="/app/login">Componi il tuo mazzo</a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <ul role="list">
+          <li><a href="./chi-siamo.html">Chi siamo</a></li>
+          <li><a href="./regolamento.html" aria-current="page">Regolamento</a></li>
+          <li><a href="./faq.html">FAQ</a></li>
+          <li><a href="./glossario.html">Glossario</a></li>
+          <li><a href="./contatti.html">Contatti</a></li>
+          <li><a href="./privacy.html">Privacy</a></li>
+        </ul>
+        <p>&copy; 2026 Fighters Program</p>
+      </div>
+    </footer>
+    <script type="module" src="/src/pages/header.jsx"></script>
+  </body>
+</html>

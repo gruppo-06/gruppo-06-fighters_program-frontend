@@ -4,7 +4,8 @@
  * dentro <div id="catalogo-root">.
  */
 import { useEffect, useState } from 'react';
-import CardGrid from '../components/CardGrid.jsx';
+import CatalogCard from '../components/CatalogCard.jsx';
+import '../components/CardGrid.css';
 import Chip from '../components/Chip.jsx';
 import { api } from '../services/api.js';
 import { FACTIONS, toFighter } from '../services/cards.js';
@@ -59,7 +60,17 @@ export default function Catalogo() {
           </Chip>
         ))}
       </div>
-      <CardGrid cards={visibleCards} />
+      {visibleCards.length === 0 ? (
+        <p>Nessuna carta da mostrare.</p>
+      ) : (
+        <ul className="card-grid" role="list">
+          {visibleCards.map((card) => (
+            <li key={card.number}>
+              <CatalogCard fighter={card} />
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }

@@ -328,12 +328,20 @@
 
 /* ---------- Pannello "Il tuo mazzo" ---------- */
 .deck-panel {
+  background: var(--color-background-surface-sunken);
+  border: 1px solid var(--color-border-default);
+}
+
+/* Su desktop il pannello ha un'altezza massima: scorre con le frecce di ScrollArea */
+.deck-panel__scroll {
+  --scroll-area-bg: var(--color-background-surface-sunken);
+}
+
+.deck-panel__body {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
   padding: var(--space-6);
-  background: var(--color-background-surface-sunken);
-  border: 1px solid var(--color-border-default);
 }
 
 .deck-panel__header {
@@ -649,11 +657,15 @@
     position: sticky;
     top: calc(var(--header-height) + var(--space-6));
     flex: 0 0 22rem;
-    max-height: calc(100vh - var(--header-height) - var(--space-12));
-    overflow-y: auto;
+  }
+
+  /* Altezza della finestra meno navbar e margini, meno i due bordi da 1px */
+  .deck-panel__scroll .scroll-area__viewport {
+    max-height: calc(100vh - var(--header-height) - var(--space-12) - 2px);
+  }
+
+  .deck-panel__body {
     padding: var(--space-7);
-    scrollbar-color: var(--color-border-strong) transparent;
-    scrollbar-width: thin;
   }
 }
 

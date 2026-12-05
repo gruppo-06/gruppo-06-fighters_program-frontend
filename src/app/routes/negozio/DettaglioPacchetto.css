@@ -42,10 +42,15 @@ html:has(.pack-dialog[open]) {
   margin: 0;
 }
 
-/* Scorre questo e non il dialog: così un click sulla scrollbar non chiude la modale */
+/* Scorre questo e non il dialog (frecce di ScrollArea, senza la barra del browser) */
 .pack-dialog__scroll {
+  --scroll-area-bg: var(--color-background-surface);
   width: 100%;
-  overflow-y: auto;
+}
+
+/* Altezza del dialog meno i due bordi da 1px */
+.pack-dialog__scroll .scroll-area__viewport {
+  max-height: calc(var(--dialog-height) - 2px);
 }
 
 .pack-dialog__layout {

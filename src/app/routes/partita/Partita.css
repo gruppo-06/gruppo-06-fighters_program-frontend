@@ -426,14 +426,21 @@
   text-transform: uppercase;
 }
 
+/* Scorre con le frecce di ScrollArea, senza la barra del browser */
+.battle-log__scroll {
+  --scroll-area-bg: var(--color-background-surface);
+}
+
+.battle-log__scroll .scroll-area__viewport {
+  max-height: 14rem;
+}
+
 .battle-log__list {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-height: 14rem;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
 }
 

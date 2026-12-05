@@ -5,6 +5,7 @@ import Avatar from '../../../components/Avatar.jsx';
 import CardBack from '../../../components/CardBack.jsx';
 import FighterCard from '../../../components/FighterCard.jsx';
 import Icon from '../../../components/Icon.jsx';
+import ScrollArea from '../../../components/ScrollArea.jsx';
 import Tag from '../../../components/Tag.jsx';
 import { EXIT_PATH } from './paths.js';
 
@@ -131,20 +132,22 @@ export default function Battaglia({ match, onEnd, finished = false }) {
 
       <section className="battle-log" aria-label="Cronaca della partita">
         <h2 className="battle-log__title">Cronaca</h2>
-        <ol className="battle-log__list" ref={logRef} role="list" aria-live="polite">
-          {events.slice(0, shownIndex + 1).map((round, i) => (
-            <li
-              key={`${round.turn}-${round.round}-${i}`}
-              className="battle-log__item"
-              aria-current={i === shownIndex ? 'true' : undefined}
-            >
-              <p className="battle-log__round">
-                Turno {round.turn} · Round {round.round}
-              </p>
-              <p className="battle-log__narration">{round.log}</p>
-            </li>
-          ))}
-        </ol>
+        <ScrollArea label="la cronaca" viewportRef={logRef} className="battle-log__scroll">
+          <ol className="battle-log__list" role="list" aria-live="polite">
+            {events.slice(0, shownIndex + 1).map((round, i) => (
+              <li
+                key={`${round.turn}-${round.round}-${i}`}
+                className="battle-log__item"
+                aria-current={i === shownIndex ? 'true' : undefined}
+              >
+                <p className="battle-log__round">
+                  Turno {round.turn} · Round {round.round}
+                </p>
+                <p className="battle-log__narration">{round.log}</p>
+              </li>
+            ))}
+          </ol>
+        </ScrollArea>
       </section>
 
       <footer className="battle-progress">

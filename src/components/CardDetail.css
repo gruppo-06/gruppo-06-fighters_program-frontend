@@ -22,14 +22,10 @@
   margin: 0;
 }
 
-.card-detail__panel {
+/* Cornice con l'angolo tagliato; dentro scorre il pannello (frecce di ScrollArea, senza barra) */
+.card-detail__frame {
   --cut: var(--cut-lg);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  max-height: calc(100dvh - 2 * var(--space-4));
-  padding: var(--space-5);
-  overflow: auto;
+  --scroll-area-bg: var(--color-background-surface);
   background: var(--color-background-surface);
   border: 1px solid var(--color-border-strong);
   clip-path: polygon(
@@ -39,6 +35,18 @@
     calc(100% - var(--cut)) 100%,
     0 100%
   );
+}
+
+/* Altezza dello schermo meno i margini e i due bordi da 1px */
+.card-detail__frame .scroll-area__viewport {
+  max-height: calc(100dvh - 2 * var(--space-4) - 2px);
+}
+
+.card-detail__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-5);
 }
 
 /* ---------- Illustrazione ---------- */

@@ -3,6 +3,7 @@ import { useEffect, useId, useRef } from 'react';
 import Icon from '../../../components/Icon.jsx';
 import Price from '../../../components/Price.jsx';
 import { RARITY_LABELS } from '../../../components/rarity.js';
+import ScrollArea from '../../../components/ScrollArea.jsx';
 import './DettaglioPacchetto.css';
 
 /** Titoletto + elenco "voce valore" (composizione). */
@@ -69,7 +70,7 @@ export default function DettaglioPacchetto({
         <Icon name="close" size={20} />
       </button>
 
-      <div className="pack-dialog__scroll">
+      <ScrollArea label="il dettaglio del pacchetto" className="pack-dialog__scroll">
         <div className="pack-dialog__layout">
           <div className="pack-dialog__artwork">
             {image ? (
@@ -134,7 +135,7 @@ export default function DettaglioPacchetto({
             </div>
           </div>
         </div>
-      </div>
+      </ScrollArea>
     </dialog>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from '../../../components/Icon.jsx';
+import ScrollArea from '../../../components/ScrollArea.jsx';
 import Tag from '../../../components/Tag.jsx';
 import SubcardPicker from './SubcardPicker.jsx';
 import {
@@ -67,120 +68,128 @@ export default function DeckPanel({
 
   return (
     <aside className="deck-panel" aria-labelledby="deck-panel-title">
-      <header className="deck-panel__header">
-        <div>
-          <p className="eyebrow">Passo 2 · Il tuo mazzo</p>
-          <h2 id="deck-panel-title" className="deck-panel__total">
-            {summary.count}
-            <span className="deck-panel__of"> / {DECK_SIZE} carte</span>
-          </h2>
-        </div>
-        <Tag tone={tag.tone}>{tag.label}</Tag>
-      </header>
-
-      {problems.length > 0 && (
-        <ul className="deck-panel__problems" role="list" aria-label="Problemi del mazzo">
-          {problems.map((problem) => (
-            <li key={problem}>
-              <Icon name="alert" size={18} />
-              {problem}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <section
-        className="deck-panel__section"
-        aria-labelledby="deck-validation-title"
-        aria-live="polite"
-      >
-        <h3 id="deck-validation-title" className="deck-panel__heading">
-          Verifica del server
-        </h3>
-        {pending && <p className="deck-panel__validation-status">Verifica del mazzo in corso…</p>}
-        {error && (
-          <p className="deck-panel__validation-status" role="alert">
-            Impossibile verificare il mazzo. Riprova tra poco.
-          </p>
-        )}
-        {valid && <p className="deck-panel__valid">Il mazzo è valido.</p>}
-        {!pending && !error && violations.length > 0 && (
-          <ul
-            className="deck-panel__violations"
-            role="list"
-            aria-label="Violazioni segnalate dal server"
-          >
-            {violations.map((violation) => (
-              <li key={`${violation.code}-${violation.message}`}>{violation.message}</li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="deck-panel__section" aria-labelledby="deck-composition-title">
-        <h3 id="deck-composition-title" className="deck-panel__heading">
-          Composizione
-        </h3>
-        <dl className="deck-panel__composition">
-          {COMPOSITION.map(({ rarity, label }) => (
-            <div key={rarity}>
-              <dt>{label}</dt>
-              <dd>{summary.composition[rarity]}</dd>
+      <ScrollArea label="il mazzo" className="deck-panel__scroll">
+        <div className="deck-panel__body">
+          <header className="deck-panel__header">
+            <div>
+              <p className="eyebrow">Passo 2 · Il tuo mazzo</p>
+              <h2 id="deck-panel-title" className="deck-panel__total">
+                {summary.count}
+                <span className="deck-panel__of"> / {DECK_SIZE} carte</span>
+              </h2>
             </div>
-          ))}
-        </dl>
-        <p className="deck-panel__note">
-          Le sottocarte modificano le statistiche solo nella modalità avanzata.
-        </p>
-      </section>
+            <Tag tone={tag.tone}>{tag.label}</Tag>
+          </header>
 
-      {entries.length === 0 ? (
-        <p className="deck-panel__empty">Il mazzo è vuoto: aggiungi le carte dalla collezione.</p>
-      ) : (
-        <DeckList
-          id="deck-fighters-title"
-          title={`Fighter · ${summary.count}`}
-          entries={entries}
-          getBlockReason={getBlockReason}
-          onAdd={onAdd}
-          onRemove={onRemove}
-          subcardCatalog={subcardCatalog}
-          subcardsOf={subcardsOf}
-          onAddSubcard={onAddSubcard}
-          onRemoveSubcard={onRemoveSubcard}
-        />
-      )}
+          {problems.length > 0 && (
+            <ul className="deck-panel__problems" role="list" aria-label="Problemi del mazzo">
+              {problems.map((problem) => (
+                <li key={problem}>
+                  <Icon name="alert" size={18} />
+                  {problem}
+                </li>
+              ))}
+            </ul>
+          )}
 
-      <div className="deck-panel__footer">
-        <button
-          type="button"
-          className="button button--lg deck-panel__save"
-          onClick={onSave}
-          disabled={!canSave}
-          aria-describedby={!canSave && !saving ? 'deck-panel-hint' : undefined}
-        >
-          {saving ? 'Salvataggio…' : 'Salva mazzo'}
-        </button>
-        {!canSave && !saving && (
-          <p id="deck-panel-hint" className="deck-panel__hint">
-            <Icon name="alert" size={16} />
-            {hint}
-          </p>
-        )}
-
-        {saveError && (
-          <div className="deck-panel__alert" role="alert">
-            <p>{saveError.message}</p>
-            {saveError.details.length > 0 && (
-              <ul role="list">
-                {saveError.details.map((detail) => (
-                  <li key={detail}>{detail}</li>
+          <section
+            className="deck-panel__section"
+            aria-labelledby="deck-validation-title"
+            aria-live="polite"
+          >
+            <h3 id="deck-validation-title" className="deck-panel__heading">
+              Verifica del server
+            </h3>
+            {pending && (
+              <p className="deck-panel__validation-status">Verifica del mazzo in corso…</p>
+            )}
+            {error && (
+              <p className="deck-panel__validation-status" role="alert">
+                Impossibile verificare il mazzo. Riprova tra poco.
+              </p>
+            )}
+            {valid && <p className="deck-panel__valid">Il mazzo è valido.</p>}
+            {!pending && !error && violations.length > 0 && (
+              <ul
+                className="deck-panel__violations"
+                role="list"
+                aria-label="Violazioni segnalate dal server"
+              >
+                {violations.map((violation) => (
+                  <li key={`${violation.code}-${violation.message}`}>{violation.message}</li>
                 ))}
               </ul>
             )}
+          </section>
+
+          <section className="deck-panel__section" aria-labelledby="deck-composition-title">
+            <h3 id="deck-composition-title" className="deck-panel__heading">
+              Composizione
+            </h3>
+            <dl className="deck-panel__composition">
+              {COMPOSITION.map(({ rarity, label }) => (
+                <div key={rarity}>
+                  <dt>{label}</dt>
+                  <dd>{summary.composition[rarity]}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="deck-panel__note">
+              Le sottocarte modificano le statistiche solo nella modalità avanzata.
+            </p>
+          </section>
+
+          {entries.length === 0 ? (
+            <p className="deck-panel__empty">
+              Il mazzo è vuoto: aggiungi le carte dalla collezione.
+            </p>
+          ) : (
+            <DeckList
+              id="deck-fighters-title"
+              title={`Fighter · ${summary.count}`}
+              entries={entries}
+              getBlockReason={getBlockReason}
+              onAdd={onAdd}
+              onRemove={onRemove}
+              subcardCatalog={subcardCatalog}
+              subcardsOf={subcardsOf}
+              onAddSubcard={onAddSubcard}
+              onRemoveSubcard={onRemoveSubcard}
+            />
+          )}
+
+          <div className="deck-panel__footer">
+            <button
+              type="button"
+              className="button button--lg deck-panel__save"
+              onClick={onSave}
+              disabled={!canSave}
+              aria-describedby={!canSave && !saving ? 'deck-panel-hint' : undefined}
+            >
+              {saving ? 'Salvataggio…' : 'Salva mazzo'}
+            </button>
+            {!canSave && !saving && (
+              <p id="deck-panel-hint" className="deck-panel__hint">
+                <Icon name="alert" size={16} />
+                {hint}
+              </p>
+            )}
+
+            {saveError && (
+              <div className="deck-panel__alert" role="alert">
+                <p>{saveError.message}</p>
+                {saveError.details.length > 0 && (
+                  <ul role="list">
+                    {saveError.details.map((detail) => (
+                      <li key={detail}>{detail}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      </ScrollArea>
     </aside>
   );
 }

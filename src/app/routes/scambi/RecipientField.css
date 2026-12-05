@@ -1,0 +1,154 @@
+/* Campo "Scambia con @nickname" con l'elenco degli amici (RecipientField.jsx). */
+
+/* Etichetta e campo sulla stessa riga, campo stretto (un nickname ha al massimo 20 caratteri) */
+.recipient {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.recipient__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.recipient__label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.recipient__field {
+  display: flex;
+  align-items: center;
+  width: min(100%, 16rem);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-background-surface-sunken);
+  transition: border-color var(--transition);
+}
+
+.recipient__field:hover {
+  border-color: var(--color-text-secondary);
+}
+
+.recipient__field:has(input:focus-visible) {
+  border-color: var(--color-accent-highlight);
+  outline: 1px solid var(--color-accent-highlight);
+}
+
+.recipient__field:has(input:disabled) {
+  opacity: 0.6;
+}
+
+.recipient__at {
+  padding-left: var(--space-3);
+  color: var(--color-accent-highlight);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  line-height: 1;
+}
+
+.recipient__field input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+}
+
+.recipient__field input::placeholder {
+  color: var(--color-text-muted);
+  font-weight: normal;
+}
+
+.recipient__field input:focus-visible {
+  outline: none; /* il bordo evidenziato è sul contenitore */
+}
+
+/* Errore: bordo rosso finché il nickname non viene corretto */
+.recipient.has-error .recipient__field {
+  border-color: var(--color-accent-highlight);
+}
+
+/* ---------- Elenco degli amici ---------- */
+.recipient__combo {
+  position: relative;
+  width: min(100%, 16rem);
+}
+
+.recipient__combo .recipient__field {
+  width: 100%;
+}
+
+.recipient__popup {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 20;
+  width: max(100%, 18rem);
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-background-surface-sunken);
+  box-shadow: var(--shadow-md);
+}
+
+.recipient__popup[hidden] {
+  display: none;
+}
+
+.recipient__heading {
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.recipient__list {
+  display: grid;
+  max-height: 15rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.recipient__list::-webkit-scrollbar {
+  display: none;
+}
+
+.recipient__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.recipient__option.is-active {
+  background: var(--color-background-surface);
+  color: var(--color-accent-highlight);
+}
+
+.recipient__note {
+  padding: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.recipient__note a {
+  color: var(--color-accent-link);
+}

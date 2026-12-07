@@ -5,13 +5,12 @@ import { RouterProvider } from 'react-router-dom';
 import { onSessionExpired } from '../services/api.js';
 import { router } from './router.jsx';
 
-// Token scaduto o rifiutato dal backend: si torna all'accesso e, dopo il login, alla pagina di prima
+// Token scaduto o rifiutato dal backend: si torna all'accesso e, dopo il login, alla home
 onSessionExpired(() => {
-  const { pathname, search } = router.state.location;
-  if (pathname === '/accesso') return;
+  if (router.state.location.pathname === '/accesso') return;
   router.navigate('/accesso', {
     replace: true,
-    state: { from: pathname + search, sessionExpired: true },
+    state: { sessionExpired: true },
   });
 });
 

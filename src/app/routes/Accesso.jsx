@@ -41,7 +41,8 @@ export default function Accesso() {
       } else {
         await register(form.nickname, form.email, form.password);
       }
-      navigate(location.state?.from ?? '/', { replace: true });
+      // Dopo login o registrazione si entra sempre dalla home dell'area giocatore
+      navigate('/', { replace: true });
     } catch (failure) {
       setError(messageOf(failure, mode));
     } finally {

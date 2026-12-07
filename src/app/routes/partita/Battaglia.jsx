@@ -1,11 +1,10 @@
 /** Fase 2: replay della partita simulata dal server (Figma: GIOCA – Area di gioco). */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Avatar from '../../../components/Avatar.jsx';
 import CardBack from '../../../components/CardBack.jsx';
 import FighterCard from '../../../components/FighterCard.jsx';
 import Icon from '../../../components/Icon.jsx';
-import ScrollArea from '../../../components/ScrollArea.jsx';
 import Tag from '../../../components/Tag.jsx';
 import { arenaFor } from '../../../data/arenas.js';
 import { EXIT_PATH } from './paths.js';
@@ -60,7 +59,6 @@ export default function Battaglia({ match, onEnd, finished = false }) {
   const [index, setIndex] = useState(finished ? lastIndex : 0);
   const [speed, setSpeed] = useState(1);
   const [paused, setPaused] = useState(false);
-  const logRef = useRef(null);
 
   // Avanza di un round alla volta; dopo l'ultimo passa al risultato
   useEffect(() => {
@@ -71,12 +69,6 @@ export default function Battaglia({ match, onEnd, finished = false }) {
     }, ROUND_MS / speed);
     return () => clearTimeout(id);
   }, [index, lastIndex, paused, speed, finished, onEnd]);
-
-  // Tiene visibile l'ultimo round della cronaca
-  useEffect(() => {
-    const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
-  }, [index, finished]);
 
   const shownIndex = finished ? lastIndex : index;
   const event = events[shownIndex];
@@ -122,8 +114,13 @@ export default function Battaglia({ match, onEnd, finished = false }) {
             <Icon name={paused ? 'play' : 'pause'} size={14} />
             {paused ? 'Riprendi' : 'Pausa'}
           </button>
-          <button type="button" className="button button--secondary" onClick={onEnd}>
-            Salta al risultato
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={onEnd}
+            aria-label="Salta al risultato"
+          >
+            Salta<span className="battle-bar__long"> al risultato</span>
             <Icon name="arrow-right" size={16} />
           </button>
         </div>
@@ -182,26 +179,7 @@ export default function Battaglia({ match, onEnd, finished = false }) {
         </div>
       </section>
 
-      <section className="battle-log" aria-label="Cronaca della partita">
-        <h2 className="battle-log__title">Cronaca</h2>
-        <ScrollArea label="la cronaca" viewportRef={logRef} className="battle-log__scroll">
-          <ol className="battle-log__list" role="list" aria-live="polite">
-            {events.slice(0, shownIndex + 1).map((round, i) => (
-              <li
-                key={`${round.turn}-${round.round}-${i}`}
-                className="battle-log__item"
-                aria-current={i === shownIndex ? 'true' : undefined}
-              >
-                <p className="battle-log__round">
-                  Turno {round.turn} · Round {round.round}
-                </p>
-                <p className="battle-log__narration">{round.log}</p>
-              </li>
-            ))}
-          </ol>
-        </ScrollArea>
-      </section>
-
+      {/* La cronaca non sta qui: è nel risultato, apribile a fine partita */}
       <footer className="battle-progress">
         <div className="battle-progress__labels">
           <span>Avanzamento partita</span>

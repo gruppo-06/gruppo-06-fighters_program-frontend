@@ -157,9 +157,13 @@
   text-decoration: none;
 }
 
+/*
+ * Mobile: due righe soltanto, per lasciare l'altezza al campo.
+ * Riga 1: Esci e titolo (centrato rispetto allo schermo); riga 2: comandi.
+ */
 .battle-bar__title {
-  order: 3;
-  width: 100%;
+  flex: 1;
+  margin-right: 3.5rem;
   text-align: center;
 }
 
@@ -179,9 +183,20 @@
 
 .battle-bar__controls {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: var(--space-2);
+  width: 100%;
+}
+
+/* Su schermo stretto il pulsante dice solo "Salta" (il nome completo resta nell'aria-label) */
+.battle-bar__long {
+  display: none;
+}
+
+@media (min-width: 30rem) {
+  .battle-bar__long {
+    display: inline;
+  }
 }
 
 .speed-toggle {
@@ -280,9 +295,9 @@
     'me  opp'
     'vs  vs';
   align-items: end;
-  gap: var(--space-6) var(--space-4);
+  gap: var(--space-4);
   margin-inline: var(--space-4);
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-4);
   background: var(--color-background-surface);
   border: 1px solid var(--color-border-default);
 }
@@ -336,7 +351,7 @@
 
 .combatant__damage {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 10vw, 4.5rem);
+  font-size: clamp(2.25rem, 9vw, 4.5rem);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-display);
 }
@@ -421,64 +436,6 @@
   --tag-color: var(--color-rarity-epica);
 }
 
-/* ---------- Cronaca round per round ---------- */
-.battle-log {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-inline: var(--space-4);
-  padding: var(--space-4);
-  background: var(--color-background-surface);
-  border: 1px solid var(--color-border-default);
-}
-
-.battle-log__title {
-  font-size: var(--font-size-lg);
-  text-transform: uppercase;
-}
-
-/* Scorre con le frecce di ScrollArea, senza la barra del browser */
-.battle-log__scroll {
-  --scroll-area-bg: var(--color-background-surface);
-}
-
-.battle-log__scroll .scroll-area__viewport {
-  max-height: 14rem;
-}
-
-.battle-log__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.battle-log__item {
-  padding: var(--space-2) var(--space-3);
-  border-left: 2px solid transparent;
-}
-
-.battle-log__item[aria-current='true'] {
-  border-left-color: var(--color-accent-highlight);
-  background: var(--color-background-surface-sunken);
-}
-
-.battle-log__round {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.battle-log__narration {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  white-space: pre-line;
-}
-
 /* ---------- Avanzamento ---------- */
 .battle-progress {
   display: flex;
@@ -501,10 +458,16 @@
     display: block;
   }
 
+  /*
+   * La partita sta tutta in una schermata, senza scorrere: la carta (alta circa
+   * 1,6 volte la sua larghezza) si rimpicciolisce sugli schermi bassi.
+   * 30,5rem = barra, giocatori, avanzamento e spazi interni del campo.
+   */
   .arena {
+    --card-width: clamp(10rem, calc((100dvh - 30.5rem) / 1.6), 15.5rem);
     grid-template-columns:
-      minmax(0, 1fr) minmax(0, 15.5rem) minmax(6rem, 12rem)
-      minmax(0, 15.5rem) minmax(0, 1fr);
+      minmax(0, 1fr) minmax(0, var(--card-width)) minmax(6rem, 12rem)
+      minmax(0, var(--card-width)) minmax(0, 1fr);
     grid-template-areas: 'deck-me me vs opp deck-opp';
     align-items: center;
     gap: var(--space-8) var(--space-6);
@@ -543,7 +506,11 @@
   }
 
   .battle-bar__title {
-    order: 0;
+    margin-right: 0;
+  }
+
+  .battle-bar__controls {
+    justify-content: flex-end;
     width: auto;
   }
 
@@ -552,8 +519,7 @@
     padding-inline: var(--space-8);
   }
 
-  .arena,
-  .battle-log {
+  .arena {
     margin-inline: var(--space-8);
   }
 
@@ -570,13 +536,13 @@ body:has(.result-backdrop) {
   overflow: hidden;
 }
 
+/* La finestra sta tutta nello schermo: niente scorrimento della pagina */
 .result-backdrop {
   position: fixed;
   inset: 0;
   z-index: 10;
   display: grid;
   place-items: center;
-  overflow-y: auto;
   padding: var(--space-4);
   background: color-mix(in srgb, var(--color-background-page) 75%, transparent);
   backdrop-filter: blur(4px);
@@ -588,10 +554,13 @@ body:has(.result-backdrop) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   width: 100%;
-  max-width: 47.5rem;
-  padding: var(--space-10) var(--space-4) var(--space-8);
+  max-width: 32rem;
+  /* Mai più alta dello schermo: con la cronaca aperta è lei a cedere spazio, non la pagina */
+  max-height: 100%;
+  overflow: hidden;
+  padding: var(--space-8) var(--space-5) var(--space-6);
   background: var(--color-background-surface);
   border: 1px solid var(--color-border-default);
   box-shadow: 0 24px 64px rgb(0 0 0 / 50%);
@@ -606,6 +575,11 @@ body:has(.result-backdrop) {
   animation: match-fade-up 0.4s 0.1s ease both;
 }
 
+/* Tutto tiene la sua altezza tranne la cronaca */
+.result > * {
+  flex-shrink: 0;
+}
+
 .result p {
   margin: 0;
 }
@@ -613,9 +587,8 @@ body:has(.result-backdrop) {
 .result__badge {
   display: grid;
   place-items: center;
-  width: 6rem;
+  width: 4rem;
   aspect-ratio: 1;
-  margin-bottom: var(--space-2);
   border: 1.5px solid var(--color-accent-highlight);
   border-radius: 50%;
   background: color-mix(in srgb, var(--color-accent-highlight) 12%, transparent);
@@ -624,17 +597,15 @@ body:has(.result-backdrop) {
 
 .result__title {
   color: var(--color-accent-highlight);
-  font-size: clamp(4rem, 16vw, var(--font-size-display));
+  font-size: clamp(3.25rem, 14vw, 5.5rem);
   line-height: var(--line-height-display);
   text-transform: uppercase;
 }
 
-.result--lost .result__title,
 .result--draw .result__title {
   color: var(--color-text-primary);
 }
 
-.result--lost .result__badge,
 .result--draw .result__badge {
   border-color: var(--color-border-strong);
   background: var(--color-background-surface-sunken);
@@ -644,94 +615,190 @@ body:has(.result-backdrop) {
 .result__summary {
   color: var(--color-text-secondary);
   font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
 }
 
-.result__cards {
+/* Premio della vittoria: crediti guadagnati e nuovo saldo */
+.result__reward {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  width: 100%;
-  text-align: left;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--color-accent-link) 55%, transparent);
+  background: color-mix(in srgb, var(--color-accent-link) 12%, transparent);
+  animation: match-pop 0.4s 0.5s ease both;
 }
 
-.result__cards-title {
-  font-size: var(--font-size-lg);
+.result__reward.is-loading {
+  border-color: var(--color-border-default);
+  background: none;
+  animation: none;
+}
+
+.result__reward-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-accent-link);
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  line-height: 1;
   text-transform: uppercase;
 }
 
-.result__deck {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+.result__reward-balance {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }
 
-.result__deck-title {
+/* Confronto tu / avversario: valore, voce, valore */
+.result__stats {
+  width: 100%;
+  margin-top: var(--space-1);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.result__stats thead th {
+  padding-bottom: var(--space-2);
+  overflow: hidden;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result__stats tbody tr {
+  border-top: 1px solid var(--color-border-default);
+}
+
+.result__stats tbody > tr > * {
+  padding-block: var(--space-2);
+}
+
+.result__stat-value {
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  line-height: 1;
+}
+
+.result__stat-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.result__card-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.result__advanced-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.result__advanced-player {
+/* ---------- Cronaca: chiusa finché non la si apre ---------- */
+.result-log {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  width: 100%;
   border: 1px solid var(--color-border-default);
   background: var(--color-background-surface-sunken);
+  text-align: left;
 }
 
-.result__card {
+/* Aperta, prende lo spazio rimasto nella finestra e scorre al suo interno */
+.result.is-log-open .result-log {
+  flex: 1 1 auto;
+  flex-shrink: 1;
+  min-height: 7rem;
+}
+
+.result-log__toggle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}
+
+.result-log__toggle:hover {
+  color: var(--color-accent-highlight);
+}
+
+.result-log__toggle svg {
+  transition: transform var(--transition);
+}
+
+.result-log__toggle[aria-expanded='true'] {
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.result-log__toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.result-log__panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.result-log__panel[hidden] {
+  display: none;
+}
+
+/* ScrollArea riempie il pannello; le frecce compaiono se c'è altro da leggere */
+.result-log__scroll {
+  --scroll-area-bg: var(--color-background-surface-sunken);
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.result-log__scroll .scroll-area__viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 18rem;
+}
+
+.result-log__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.result__card-fighter {
-  width: 100%;
-}
-
-.result__card-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-1) var(--space-2);
+  gap: var(--space-1);
   margin: 0;
-  font-size: var(--font-size-xs);
+  padding: var(--space-2);
+  list-style: none;
 }
 
-.result__card-stats div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-width: 0;
+.result-log__item {
+  padding: var(--space-2) var(--space-3);
 }
 
-.result__card-stats dt {
+.result-log__item + .result-log__item {
+  border-top: 1px solid var(--color-border-default);
+}
+
+.result-log__round {
   color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-.result__card-stats dd {
-  margin: 0;
-  font-weight: var(--font-weight-semibold);
+.result-log__narration {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  white-space: pre-line;
 }
 
 .result__actions {
@@ -739,18 +806,348 @@ body:has(.result-backdrop) {
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-3);
-  margin-top: var(--space-4);
+  margin-top: var(--space-2);
 }
 
 @media (min-width: 48rem) {
   .result {
-    padding: var(--space-12) var(--space-12) var(--space-10);
+    padding: var(--space-10) var(--space-10) var(--space-8);
   }
+}
+
+/* Schermi bassi (telefoni piccoli, portatili con lo zoom): finestra più compatta */
+@media (max-height: 50rem) {
+  .result {
+    gap: var(--space-2);
+    padding-block: var(--space-5) var(--space-4);
+  }
+
+  .result__badge {
+    width: 3rem;
+  }
+
+  .result__title {
+    font-size: clamp(2.75rem, 12vw, 4rem);
+  }
+
+  .result__summary {
+    font-size: var(--font-size-base);
+  }
+
+  .result .button--lg {
+    padding-block: var(--space-2);
+  }
+
+  .result__reward {
+    min-height: 0;
+    padding: var(--space-1) var(--space-4);
+  }
+
+  .result__reward-amount {
+    font-size: var(--font-size-xl);
+  }
+
+  .result__stats tbody > tr > * {
+    padding-block: var(--space-1);
+  }
+
+  .result__stat-value {
+    font-size: var(--font-size-xl);
+  }
+}
+
+/* Schermi bassi: badge piccolo (resta l'origine delle scintille della vittoria) */
+@media (max-height: 44rem) {
+  .result__badge {
+    width: 2.5rem;
+  }
+
+  .result__badge svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+/* Schermi molto bassi: via il badge, il titolo dice già com'è finita */
+@media (max-height: 36rem) {
+  .result__badge {
+    display: none;
+  }
+}
+
+/* ---------- Vittoria (verde) e sconfitta (rosso) ----------
+ * Vittoria: la finestra entra con un rimbalzo, il badge gira ed esplode in
+ * scintille con raggi che ruotano, il titolo arriva grande e poi pulsa di luce.
+ * Sconfitta: la finestra cala lenta e spenta, il badge cade e si inclina, il
+ * titolo emerge sfocato e si affievolisce, una pioggia rossa scende dall'alto.
+ * Il bagliore esterno sta sullo sfondo: clip-path della finestra taglierebbe l'ombra.
+ */
+.result--won {
+  --tone: var(--color-rarity-rara);
+}
+
+.result--lost {
+  --tone: var(--color-accent-primary-light);
+}
+
+.result--won,
+.result--lost {
+  position: relative;
+  isolation: isolate;
+  border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+}
+
+.result-backdrop:has(.result--won) {
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      color-mix(in srgb, var(--color-rarity-rara) 28%, transparent),
+      transparent 60%
+    ),
+    color-mix(in srgb, var(--color-background-page) 75%, transparent);
+}
+
+.result-backdrop:has(.result--lost) {
+  background:
+    radial-gradient(circle at 50% 45%, transparent 30%, rgb(60 8 6 / 65%) 100%),
+    color-mix(in srgb, var(--color-background-page) 80%, transparent);
+  animation-duration: 1s;
+}
+
+.result--won .result__badge,
+.result--lost .result__badge {
+  position: relative;
+  isolation: isolate;
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 16%, var(--color-background-surface));
+  color: var(--tone);
+}
+
+.result--won .result__title,
+.result--lost .result__title,
+.result--won .eyebrow,
+.result--lost .eyebrow {
+  color: var(--tone);
+}
+
+/* Vittoria */
+.result--won {
+  box-shadow: inset 0 0 3.5rem color-mix(in srgb, var(--tone) 16%, transparent);
+  animation: result-win-in 0.7s 0.1s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.result--won .result__badge {
+  animation:
+    result-badge-win 0.8s 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    result-badge-glow 2.4s 1.1s ease-out infinite;
+}
+
+.result--won .result__title {
+  animation:
+    result-title-win 0.7s 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both,
+    result-title-glow 2.4s 1.2s ease-in-out infinite;
+}
+
+.result__burst {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Raggi di luce che ruotano dietro il badge */
+.result__rays {
+  position: absolute;
+  /* Non oltre il margine sopra il badge: la finestra taglierebbe i raggi */
+  inset: -1.75rem;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--tone) 45%, transparent) 0 7deg,
+    transparent 7deg 30deg
+  );
+  mask: radial-gradient(circle, #000 25%, transparent 70%);
+  animation:
+    match-fade 0.6s 0.5s ease both,
+    result-spin 14s linear infinite;
+}
+
+/* Scintille: partono dal centro del badge in tutte le direzioni, tre ondate */
+.result__spark {
+  --dist: 7rem;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.3rem;
+  height: 1rem;
+  margin: -0.5rem 0 0 -0.15rem;
+  border-radius: 999px;
+  background: var(--tone);
+  box-shadow: 0 0 0.5rem var(--tone);
+  opacity: 0;
+  animation: result-spark 1.1s calc(0.55s + var(--i) * 0.015s) ease-out 3;
+}
+
+.result__spark:nth-child(odd) {
+  --dist: 5rem;
+  background: var(--color-text-primary);
+}
+
+/* Sconfitta */
+.result--lost {
+  box-shadow:
+    inset 0 0 4rem rgb(120 20 14 / 30%),
+    0 24px 64px rgb(0 0 0 / 50%);
+  animation: result-lose-in 1.2s 0.1s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+}
+
+.result--lost .result__badge {
+  animation: result-badge-lose 1.4s 0.45s cubic-bezier(0.5, 0, 0.3, 1.2) both;
+}
+
+.result--lost .result__title {
+  animation:
+    result-title-lose 1.4s 0.6s ease-out both,
+    result-title-fade 3.2s 2s ease-in-out infinite;
+}
+
+/* Pioggia rossa: gocce sottili che scendono lente, dietro al contenuto */
+.result__rain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  animation: match-fade 1.5s 0.6s ease both;
+}
+
+.result__rain span {
+  position: absolute;
+  top: -4rem;
+  left: calc(3% + var(--i) * 7%);
+  width: 1px;
+  height: 3.5rem;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--tone) 55%, transparent));
+  animation: result-rain 2.6s calc(var(--i) * -0.41s) linear infinite;
+}
+
+.result__rain span:nth-child(3n) {
+  height: 2.5rem;
+  animation-duration: 3.4s;
+}
+
+.result__rain span:nth-child(3n + 1) {
+  animation-duration: 2.1s;
 }
 
 /* =========================================================================
    Animazioni
    ========================================================================= */
+@keyframes result-win-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes result-badge-win {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-200deg);
+  }
+}
+
+@keyframes result-badge-glow {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone) 60%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 1.25rem transparent;
+  }
+}
+
+@keyframes result-title-win {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+    letter-spacing: 0.25em;
+  }
+}
+
+@keyframes result-title-glow {
+  50% {
+    text-shadow:
+      0 0 1.25rem color-mix(in srgb, var(--tone) 70%, transparent),
+      0 0 0.25rem var(--tone);
+  }
+}
+
+@keyframes result-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes result-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(0) scale(0.4);
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(calc(-1 * var(--dist))) scale(1);
+  }
+}
+
+@keyframes result-lose-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2rem);
+    filter: saturate(0) brightness(0.6);
+  }
+}
+
+@keyframes result-badge-lose {
+  0% {
+    opacity: 0;
+    transform: translateY(-2rem);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(0.25rem) rotate(0);
+  }
+
+  100% {
+    transform: translateY(0.25rem) rotate(14deg);
+  }
+}
+
+@keyframes result-title-lose {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    filter: blur(8px);
+  }
+}
+
+@keyframes result-title-fade {
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes result-rain {
+  to {
+    top: 100%;
+  }
+}
+
 @keyframes match-fade {
   from {
     opacity: 0;
@@ -793,6 +1190,16 @@ body:has(.result-backdrop) {
     animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
+
+  /* Niente effetti in movimento continuo: restano solo colori e finestra */
+  .result-backdrop * {
+    animation-iteration-count: 1 !important;
+  }
+
+  .result__burst,
+  .result__rain {
+    display: none;
+  }
 }
 
 /* ---------- Arena: sfondo illustrato ---------- */
@@ -827,6 +1234,53 @@ body:has(.result-backdrop) {
   font-family: var(--font-body, inherit);
   font-size: var(--font-size-xs);
   text-transform: none;
+}
+
+/*
+ * Mobile: la partita sta in una schermata senza scorrere.
+ * VS, round e arena vanno su una riga sola e la carta si adatta all'altezza dello
+ * schermo (alta circa 1,6 volte la larghezza; 29rem = tutto il resto della pagina).
+ */
+@media (max-width: 47.99rem) {
+  .battle {
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+  }
+
+  .battle-bar {
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+  }
+
+  .combatant {
+    gap: var(--space-2);
+  }
+
+  .arena__vs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 var(--space-3);
+  }
+
+  .arena__vs-label {
+    font-size: var(--font-size-2xl);
+  }
+
+  .arena__name {
+    display: block;
+    margin-top: 0;
+    font-size: var(--font-size-base);
+  }
+
+  .arena__name span {
+    display: none;
+  }
+
+  .combatant__card {
+    width: min(100%, max(7.5rem, calc((100dvh - 29rem) / 1.6)));
+  }
 }
 
 /* ---------- Coreografia del round ----------

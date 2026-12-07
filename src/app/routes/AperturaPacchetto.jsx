@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
+import CardBack from '../../components/CardBack.jsx';
 import FighterCard from '../../components/FighterCard.jsx';
 import Tag from '../../components/Tag.jsx';
 import './AperturaPacchetto.css';
@@ -30,6 +31,31 @@ function summarize(cards) {
   });
 }
 
+/** Inclinazione massima della carta sotto il mouse, in gradi. */
+const MAX_TILT = 12;
+
+/**
+ * La carta sotto il mouse si inclina verso il puntatore e il riflesso lo segue.
+ * Solo con il mouse (sul touch si scorre) e senza "riduci movimento".
+ */
+function tilt(event) {
+  if (event.pointerType !== 'mouse') return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const card = event.currentTarget;
+  const rect = card.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width; // 0 → 1
+  const y = (event.clientY - rect.top) / rect.height;
+  card.style.setProperty('--tilt-x', `${((x - 0.5) * 2 * MAX_TILT).toFixed(2)}deg`);
+  card.style.setProperty('--tilt-y', `${((0.5 - y) * 2 * MAX_TILT).toFixed(2)}deg`);
+  card.style.setProperty('--shine-x', `${(x * 100).toFixed(1)}%`);
+  card.style.setProperty('--shine-y', `${(y * 100).toFixed(1)}%`);
+}
+
+function untilt(event) {
+  const { style } = event.currentTarget;
+  ['--tilt-x', '--tilt-y', '--shine-x', '--shine-y'].forEach((name) => style.removeProperty(name));
+}
+
 export default function AperturaPacchetto() {
   const opening = useLocation().state?.opening;
 
@@ -50,23 +76,53 @@ function Apertura({ opening }) {
   }, []);
 
   return (
-    <main className="pack-opening">
+    <main
+      className={`pack-opening ${pack.image ? 'has-intro' : ''}`.trim()}
+      style={{ '--count': cards.length }}
+    >
       <p className="eyebrow">{pack.name} · aperto</p>
       <h1 ref={titleRef} className="pack-opening__title" tabIndex={-1}>
         {cards.length} carte per te
       </h1>
 
-      <ul
-        className={`pack-opening__cards pack-opening__cards--${layout}`}
-        role="list"
-        aria-label="Carte trovate"
-      >
-        {cards.map((card, index) => (
-          <li key={index} className={`pack-opening__card pack-opening__card--${card.rarity}`}>
-            <FighterCard fighter={card} />
-          </li>
-        ))}
-      </ul>
+      <div className="pack-opening__stage">
+        {/* Il pacchetto si scuote ed esplode, poi escono le carte (solo decorazione) */}
+        {pack.image && (
+          <div className="pack-opening__intro" aria-hidden="true">
+            <span className="pack-opening__flash" />
+            <img className="pack-opening__pack" src={pack.image} alt="" />
+          </div>
+        )}
+
+        <ul
+          className={`pack-opening__cards pack-opening__cards--${layout}`}
+          role="list"
+          aria-label="Carte trovate"
+        >
+          {cards.map((card, index) => (
+            <li
+              key={index}
+              className={`pack-opening__card pack-opening__card--${card.rarity}`}
+              style={{ '--i': index }}
+              onPointerMove={tilt}
+              onPointerLeave={untilt}
+            >
+              <div className="pack-opening__tilt">
+                {/* Esce coperta e si gira: dorso e fronte sono le due facce */}
+                <div className="pack-opening__flip">
+                  <div className="pack-opening__face pack-opening__face--back">
+                    <CardBack />
+                  </div>
+                  <div className="pack-opening__face">
+                    <FighterCard fighter={card} />
+                  </div>
+                </div>
+                <span className="pack-opening__shine" aria-hidden="true" />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <ul className="pack-opening__summary" role="list" aria-label="Riepilogo rarità">
         {summarize(cards).map(({ key, label }) => (

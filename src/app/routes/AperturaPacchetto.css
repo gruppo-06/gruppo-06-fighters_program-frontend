@@ -38,7 +38,8 @@
   justify-content: safe center;
   gap: var(--space-4);
   width: 100%;
-  padding: var(--space-4);
+  /* Margini laterali: la prima e l'ultima carta della fila si fermano al centro dello schermo */
+  padding: var(--space-4) max(var(--space-4), calc(50% - min(252px, 78vw) / 2));
   overflow-x: auto;
   scroll-snap-type: x mandatory;
 }
@@ -207,6 +208,7 @@
     flex-wrap: wrap;
     justify-content: center;
     max-width: 75rem;
+    padding: var(--space-4);
     overflow: visible;
   }
 
@@ -218,7 +220,8 @@
     display: block;
     height: 460px;
     padding: 0;
-    overflow: hidden;
+    /* In verticale niente taglio: la carta sollevata dal mouse e il suo bagliore escono sopra */
+    overflow: clip visible;
   }
 
   /* --x e --y: centro della carta, rispetto al centro orizzontale e al bordo alto */
@@ -266,5 +269,317 @@
     --y: 241.47px;
     --angle: 10deg;
     --layer: 4;
+  }
+}
+
+/* =========================================================================
+   Animazione di apertura
+   1. il pacchetto si scuote, si illumina ed esplode (solo se c'è l'immagine);
+   2. le carte escono una alla volta, coperte, e si girano mostrando il fronte;
+      epiche e leggendarie si accendono del colore della rarità;
+   3. riepilogo e pulsanti arrivano per ultimi.
+   Al passaggio del mouse la carta si solleva, si inclina verso il puntatore
+   (--tilt-x/--tilt-y, da AperturaPacchetto.jsx) e un riflesso la attraversa.
+   ========================================================================= */
+.pack-opening {
+  --intro: 0s; /* durata dell'esplosione del pacchetto prima delle carte */
+  --stagger: 0.14s; /* distanza tra l'uscita di una carta e la successiva */
+}
+
+.pack-opening.has-intro {
+  --intro: 0.95s;
+}
+
+.pack-opening__stage {
+  position: relative;
+  width: 100%;
+}
+
+/* Dentro lo stage la pagina non centra più la lista: la griglia (max 75rem) va centrata qui */
+.pack-opening__stage .pack-opening__cards {
+  margin-inline: auto;
+}
+
+/* ---------- 1. Il pacchetto ---------- */
+.pack-opening__intro {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  overflow: clip; /* il lampo ingrandito non deve allargare la pagina */
+  pointer-events: none;
+  animation: pack-intro-out 0.2s var(--intro) ease-in both;
+}
+
+.pack-opening__pack {
+  grid-area: 1 / 1;
+  width: min(11rem, 40vw);
+  filter: drop-shadow(0 1rem 2rem rgb(0 0 0 / 50%));
+  animation: pack-shake 1s ease-in both;
+}
+
+.pack-opening__flash {
+  grid-area: 1 / 1;
+  width: 12rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 90%),
+    color-mix(in srgb, var(--color-rarity-leggendaria) 60%, transparent) 35%,
+    transparent 70%
+  );
+  opacity: 0;
+  animation: pack-flash 0.5s 0.7s ease-out both;
+}
+
+/* ---------- 2. Le carte ---------- */
+/* Altezza data dal fronte della carta (la variante con cornice è più alta della casella) */
+.pack-opening__tilt {
+  position: relative;
+  border-radius: var(--radius-md);
+  transform: perspective(50rem) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+  /* Lento quando torna dritta, veloce mentre segue il mouse (vedi :hover) */
+  transition:
+    transform 0.45s ease,
+    translate 0.3s ease,
+    scale 0.3s ease,
+    filter 0.3s ease;
+}
+
+.pack-opening__flip {
+  position: relative;
+  transform-style: preserve-3d;
+  --reveal: 0.9s;
+  --reveal-delay: calc(var(--intro) + var(--i) * var(--stagger));
+  animation: card-reveal var(--reveal) var(--reveal-delay) linear both;
+}
+
+/*
+ * Le facce si scambiano a metà giro (65% di card-reveal, carta di taglio):
+ * backface-visibility da sola non basta, la FighterCard ha livelli propri.
+ */
+.pack-opening__face {
+  backface-visibility: hidden;
+  animation: card-face-front var(--reveal) var(--reveal-delay) linear both;
+}
+
+/* Il dorso si sovrappone al fronte, che resta nel flusso e dà l'altezza */
+.pack-opening__face--back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  animation-name: card-face-back;
+}
+
+.pack-opening__face--back .card-back {
+  width: 100%;
+  height: 100%;
+  border-color: var(--card-color);
+  border-radius: var(--radius-md);
+}
+
+/* Epiche e leggendarie: lampo del colore della rarità quando si girano */
+.pack-opening__card--epica .pack-opening__tilt,
+.pack-opening__card--leggendaria .pack-opening__tilt {
+  animation: card-rare-glow 1.1s calc(var(--intro) + var(--i) * var(--stagger) + 0.5s) ease-out;
+}
+
+.pack-opening__card--leggendaria .pack-opening__tilt {
+  animation-iteration-count: 2;
+}
+
+/* Riflesso di luce che segue il puntatore */
+.pack-opening__shine {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  background: radial-gradient(
+    circle at var(--shine-x, 50%) var(--shine-y, 0%),
+    rgb(255 255 255 / 30%),
+    transparent 55%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+@media (hover: hover) {
+  .pack-opening__card:hover .pack-opening__tilt {
+    translate: 0 -0.75rem;
+    scale: 1.05;
+    filter: drop-shadow(0 0 1.25rem color-mix(in srgb, var(--card-color) 65%, transparent));
+    transition:
+      transform 0.08s linear,
+      translate 0.3s ease,
+      scale 0.3s ease,
+      filter 0.3s ease;
+  }
+
+  .pack-opening__card:hover .pack-opening__shine {
+    opacity: 1;
+  }
+}
+
+/* Ventaglio: la carta sotto il mouse viene davanti e si raddrizza */
+@media (min-width: 64rem) and (hover: hover) {
+  .pack-opening__cards--fan .pack-opening__card {
+    transition: rotate 0.3s ease;
+  }
+
+  .pack-opening__cards--fan .pack-opening__card:hover {
+    z-index: 10;
+    rotate: 0deg;
+  }
+}
+
+/* ---------- 3. Riepilogo e pulsanti ---------- */
+.pack-opening__summary,
+.pack-opening__actions {
+  animation: pack-fade-up 0.5s calc(var(--intro) + var(--count) * var(--stagger) + 0.5s) ease both;
+}
+
+/* ---------- Fotogrammi ---------- */
+@keyframes pack-shake {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  15% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  25%,
+  45%,
+  65% {
+    transform: rotate(-5deg) scale(1.03);
+  }
+
+  35%,
+  55%,
+  75% {
+    transform: rotate(5deg) scale(1.06);
+  }
+
+  85% {
+    opacity: 1;
+    transform: scale(1.12);
+    filter: brightness(1.8) drop-shadow(0 0 2rem var(--color-rarity-leggendaria));
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+    filter: brightness(3);
+  }
+}
+
+@keyframes pack-flash {
+  0% {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@keyframes pack-intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/*
+ * Esce dal basso coperta (0–40%), poi gira: di taglio al 65%, scoperta al 100%.
+ * Niente opacity qui: appiattirebbe il 3D e nasconderebbe le facce (la dissolvenza
+ * d'ingresso è in card-face-back).
+ */
+@keyframes card-reveal {
+  0% {
+    transform: perspective(60rem) translateY(4rem) scale(0.6) rotateY(180deg);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  40% {
+    transform: perspective(60rem) translateY(-0.75rem) scale(1.04) rotateY(180deg);
+    animation-timing-function: ease-in;
+  }
+
+  65% {
+    transform: perspective(60rem) translateY(-0.4rem) scale(1.02) rotateY(90deg);
+    animation-timing-function: ease-out;
+  }
+
+  100% {
+    transform: perspective(60rem) rotateY(0deg);
+  }
+}
+
+@keyframes card-face-front {
+  0%,
+  65% {
+    opacity: 0;
+  }
+
+  65.1%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes card-face-back {
+  0% {
+    opacity: 0;
+  }
+
+  25%,
+  65% {
+    opacity: 1;
+  }
+
+  65.1%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes card-rare-glow {
+  30% {
+    filter: drop-shadow(0 0 2rem var(--card-color)) brightness(1.35);
+  }
+}
+
+@keyframes pack-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pack-opening__intro,
+  .pack-opening__face--back {
+    display: none;
+  }
+
+  .pack-opening__flip,
+  .pack-opening__face,
+  .pack-opening__tilt,
+  .pack-opening__summary,
+  .pack-opening__actions {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .pack-opening__cards--fan .pack-opening__card {
+    transition: none;
   }
 }

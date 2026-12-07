@@ -1,9 +1,17 @@
-/** Fase 3: esito della partita e statistiche delle carte (Figma: GIOCA – Fine partita). */
-import { useEffect, useRef } from 'react';
+/**
+ * Fase 3: esito della partita (Figma: GIOCA – Fine partita).
+ * Finestra a misura di schermo, senza scorrimento: solo l'essenziale.
+ * La cronaca round per round è chiusa in un menu a tendina che si apre al clic.
+ * Dopo una vittoria mostra il premio in crediti (GET /me/credits, vedi reward.js).
+ */
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import FighterCard from '../../../components/FighterCard.jsx';
 import Icon from '../../../components/Icon.jsx';
+import ScrollArea from '../../../components/ScrollArea.jsx';
+import { api } from '../../../services/api.js';
+import { notifyCreditsChanged } from '../../../services/auth.js';
 import { EXIT_PATH } from './paths.js';
+import { matchReward } from './reward.js';
 
 const END_REASONS = {
   HEALTH_DEPLETED: 'Punti vita esauriti',
@@ -32,15 +40,66 @@ function countAdvancedActions(events) {
   return actions;
 }
 
+/** Quantità degli elementi decorativi dell'animazione di vittoria e di sconfitta. */
+const SPARKS = 16;
+const RAIN_DROPS = 14;
+
+const formatNumber = new Intl.NumberFormat('it-IT');
+
+/**
+ * Premio della vittoria: i crediti realmente accreditati per questa partita e il nuovo saldo.
+ * Se il movimento non si trova (es. partita vecchia) o la richiesta fallisce, non mostra nulla.
+ */
+function Reward({ matchId }) {
+  // undefined: in caricamento; null: nessun premio da mostrare
+  const [reward, setReward] = useState(undefined);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/me/credits')
+      .then((summary) => {
+        if (!active) return;
+        const found = matchReward(summary, matchId);
+        setReward(found);
+        // Il saldo nella barra dell'area giocatore si rilegge con il premio incluso
+        if (found) notifyCreditsChanged();
+      })
+      .catch(() => active && setReward(null));
+    return () => {
+      active = false;
+    };
+  }, [matchId]);
+
+  if (reward === null) return null;
+
+  return (
+    <div className={`result__reward ${reward ? '' : 'is-loading'}`.trim()} role="status">
+      {reward ? (
+        <>
+          <span className="result__reward-amount">
+            <Icon name="credits" size={22} />+{formatNumber.format(reward.credits)} crediti
+          </span>
+          <span className="result__reward-balance">
+            Saldo: {formatNumber.format(reward.balance)}
+          </span>
+        </>
+      ) : (
+        <span className="result__reward-balance">Calcolo del premio…</span>
+      )}
+    </div>
+  );
+}
+
 export default function Risultato({ match, onReplay }) {
   const { result, players, events } = match;
   const last = events.at(-1);
   const opponent = `@${players.opponent.username}`;
-  const actions = countAdvancedActions(events);
-  const finalHp = `PV finali ${last.state.hp.me} – ${last.state.hp.opponent}`;
   const outcome = result.winner === 'me' ? 'won' : result.winner === 'opponent' ? 'lost' : 'draw';
   const { title, icon } = RESULT_LABELS[outcome];
   const exitRef = useRef(null);
+  const logId = useId();
+  const [logOpen, setLogOpen] = useState(false);
 
   // Porta il focus nella finestra appena si apre
   useEffect(() => {
@@ -54,70 +113,110 @@ export default function Risultato({ match, onReplay }) {
         ? `${opponent} ti ha sconfitto`
         : `Pareggio con ${opponent}`;
 
+  // Confronto tu / avversario, una riga per voce
+  const rows = [{ label: 'PV finali', me: last.state.hp.me, opponent: last.state.hp.opponent }];
+  if (match.advanced) {
+    const actions = countAdvancedActions(events);
+    rows.push(
+      { label: 'Schivate', me: actions.me.dodges, opponent: actions.opponent.dodges },
+      { label: 'Colpi critici', me: actions.me.criticals, opponent: actions.opponent.criticals },
+    );
+  }
+
   return (
     <div className="result-backdrop">
       <section
-        className={`result result--${outcome}`}
+        className={`result result--${outcome} ${logOpen ? 'is-log-open' : ''}`.trim()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="result-title"
       >
+        {/* Sconfitta: pioggia rossa che scende su tutta la finestra (solo decorazione) */}
+        {outcome === 'lost' && (
+          <div className="result__rain" aria-hidden="true">
+            {Array.from({ length: RAIN_DROPS }, (_, i) => (
+              <span key={i} style={{ '--i': i }} />
+            ))}
+          </div>
+        )}
+
         <span className="result__badge">
-          <Icon name={icon} size={32} />
+          {/* Vittoria: raggi che ruotano e scintille che esplodono dal badge */}
+          {outcome === 'won' && (
+            <span className="result__burst" aria-hidden="true">
+              <span className="result__rays" />
+              {Array.from({ length: SPARKS }, (_, i) => (
+                <span
+                  key={i}
+                  className="result__spark"
+                  style={{ '--angle': `${(360 / SPARKS) * i}deg`, '--i': i }}
+                />
+              ))}
+            </span>
+          )}
+          <Icon name={icon} size={28} />
         </span>
 
         <p className="eyebrow">
-          Partita conclusa · Turno {last.turn}
+          Turno {last.turn}
           {result.endReason && ` · ${END_REASONS[result.endReason] ?? result.endReason}`}
         </p>
         <h1 id="result-title" className="result__title">
           {title}
         </h1>
-        <p className="result__summary">
-          {summary} · {finalHp}
-        </p>
+        <p className="result__summary">{summary}</p>
 
-        {match.advanced && (
-          <section className="result__cards" aria-labelledby="result-advanced-title">
-            <h2 id="result-advanced-title" className="result__cards-title">
-              Modalità avanzata
-            </h2>
-            <ul className="result__advanced-list" role="list">
-              {[
-                { name: 'Tu', ...actions.me },
-                { name: opponent, ...actions.opponent },
-              ].map(({ name, dodges, criticals }) => (
-                <li key={name} className="result__advanced-player">
-                  <p className="result__deck-title">{name}</p>
-                  <dl className="result__card-stats">
-                    <div>
-                      <dt>Schivate</dt>
-                      <dd>{dodges}</dd>
-                    </div>
-                    <div>
-                      <dt>Colpi critici</dt>
-                      <dd>{criticals}</dd>
-                    </div>
-                  </dl>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {outcome === 'won' && <Reward matchId={match.id} />}
 
-        <section className="result__cards" aria-labelledby="result-cards-title">
-          <h2 id="result-cards-title" className="result__cards-title">
-            Carte scese in campo
-          </h2>
-          <DeckCards
-            title="Il tuo mazzo"
-            cards={result.cards.filter((card) => card.side === 'me')}
-          />
-          <DeckCards
-            title="Mazzo avversario"
-            cards={result.cards.filter((card) => card.side === 'opponent')}
-          />
-        </section>
+        <table className="result__stats">
+          <caption className="visually-hidden">Statistiche finali</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tu</th>
+              <td />
+              <th scope="col">{opponent}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.label}>
+                <td className="result__stat-value">{row.me}</td>
+                <th scope="row" className="result__stat-label">
+                  {row.label}
+                </th>
+                <td className="result__stat-value">{row.opponent}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {/* Cronaca: chiusa finché non la si apre; aperta, occupa lo spazio libero e scorre al suo interno */}
+        <div className="result-log">
+          <button
+            type="button"
+            className="result-log__toggle"
+            aria-expanded={logOpen}
+            aria-controls={logId}
+            onClick={() => setLogOpen((open) => !open)}
+          >
+            Cronaca della partita
+            <Icon name="chevron-down" size={18} />
+          </button>
+          <div id={logId} className="result-log__panel" hidden={!logOpen}>
+            <ScrollArea label="la cronaca" className="result-log__scroll">
+              <ol className="result-log__list" role="list">
+                {events.map((round, i) => (
+                  <li key={`${round.turn}-${round.round}-${i}`} className="result-log__item">
+                    <p className="result-log__round">
+                      Turno {round.turn} · Round {round.round}
+                    </p>
+                    <p className="result-log__narration">{round.log}</p>
+                  </li>
+                ))}
+              </ol>
+            </ScrollArea>
+          </div>
+        </div>
 
         <div className="result__actions">
           <button type="button" className="button button--secondary button--lg" onClick={onReplay}>
@@ -128,40 +227,6 @@ export default function Risultato({ match, onReplay }) {
           </Link>
         </div>
       </section>
-    </div>
-  );
-}
-
-function DeckCards({ title, cards }) {
-  if (cards.length === 0) return null;
-  return (
-    <div className="result__deck">
-      <h3 className="result__deck-title">{title}</h3>
-      <ul className="result__card-list" role="list">
-        {cards.map((card) => (
-          <li key={`${card.side}-${card.deckPosition}`} className="result__card">
-            <FighterCard fighter={card.fighter} className="result__card-fighter" />
-            <dl className="result__card-stats">
-              <div>
-                <dt>Round</dt>
-                <dd>{card.roundsPlayed}</dd>
-              </div>
-              <div>
-                <dt>Danni inflitti</dt>
-                <dd>{card.damageDealt}</dd>
-              </div>
-              <div>
-                <dt>Danni subiti</dt>
-                <dd>{card.damageTaken}</dd>
-              </div>
-              <div>
-                <dt>KO</dt>
-                <dd>{card.knockouts}</dd>
-              </div>
-            </dl>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

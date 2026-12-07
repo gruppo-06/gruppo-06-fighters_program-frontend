@@ -22,6 +22,18 @@
   object-fit: cover;
 }
 
+/* Le grafiche dei pacchetti sono verticali: intere, su uno sfondo scuro */
+img.pack-card__image {
+  width: calc(100% + 2px);
+  padding-block: var(--space-4);
+  object-fit: contain;
+  background: radial-gradient(
+    circle at 50% 40%,
+    var(--color-background-surface),
+    var(--color-background-surface-sunken) 70%
+  );
+}
+
 .pack-card__image--placeholder {
   display: flex;
   flex-direction: column;
@@ -97,4 +109,34 @@
 
 .pack-card .button:disabled:hover {
   background: var(--color-accent-primary);
+}
+
+/* ---------- Anteprima "In arrivo" ---------- */
+.pack-card--coming-soon {
+  position: relative;
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+}
+
+.pack-card__badge {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 1;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-accent-link);
+  border-radius: var(--radius-sm);
+  background: var(--color-background-surface-sunken);
+  color: var(--color-accent-link);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.pack-card__price-note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }

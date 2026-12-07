@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import UserMenu from '../../components/UserMenu.jsx';
+import { backdropFor } from './backdrops.js';
 import { logout } from '../../services/auth.js';
 import './AppLayout.css';
 
@@ -53,6 +54,8 @@ const FOOTER_GROUPS = [
  * Ogni rotta gestisce da sé il proprio .container e le spaziature verticali.
  */
 export default function AppLayout() {
+  const backdrop = backdropFor(useLocation().pathname);
+
   // Menu hamburger (sotto i 75rem): stesso comportamento di src/pages/site-nav.js
   const navigate = useNavigate();
   const [navOpen, setNavOpen] = useState(false);
@@ -148,6 +151,13 @@ export default function AppLayout() {
       </header>
 
       <main className="app-main">
+        {backdrop && (
+          <div
+            className="app-backdrop"
+            style={{ backgroundImage: `url("${backdrop}")` }}
+            aria-hidden="true"
+          />
+        )}
         <Outlet />
       </main>
 

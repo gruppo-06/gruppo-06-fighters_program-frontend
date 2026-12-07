@@ -70,7 +70,7 @@
  * Variante della FighterCard di questo mockup, senza toccare quella di Partita.
  * La carta piena ha 250px interni: 0.4cqi = 1px.
  */
-.pack-opening .fighter-card {
+.pack-opening .fighter-card:not(.fighter-card--framed) {
   height: 100%;
   border-color: var(--card-color);
   box-shadow: none;

@@ -52,6 +52,11 @@
   object-fit: contain;
 }
 
+/* Not-owned card (collection) */
+.catalog-card.is-locked {
+  opacity: 0.4;
+}
+
 .catalog-card--leggendaria {
   filter: drop-shadow(
     0 0 12px color-mix(in srgb, var(--color-rarity-leggendaria) 55%, transparent)

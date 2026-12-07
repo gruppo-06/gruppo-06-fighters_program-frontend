@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CardDetail from '../../components/CardDetail.jsx';
+import CatalogCard from '../../components/CatalogCard.jsx';
 import Chip, { ChipSelect } from '../../components/Chip.jsx';
 import FighterCard from '../../components/FighterCard.jsx';
 import MeterStat from '../../components/MeterStat.jsx';
@@ -10,6 +11,7 @@ import SearchField from '../../components/SearchField.jsx';
 import Tag from '../../components/Tag.jsx';
 import { api } from '../../services/api.js';
 import { CLASSES, FACTIONS, RARITIES, toEffectCard, toFighter } from '../../services/cards.js';
+import { collectionCards } from './collectionCards.js';
 import './Collezione.css';
 
 const ALL = '';
@@ -77,11 +79,10 @@ export default function Collezione() {
 
   const cards = useMemo(() => {
     if (!catalog || !collection) return [];
-    const copies = new Map(collection.map((item) => [item.code, item.quantity]));
-    return catalog.map((card) => {
-      const quantity = copies.get(card.code) ?? 0;
-      return { ...toFighter({ ...card, quantity }), owned: quantity > 0 };
-    });
+    return collectionCards(catalog, collection).map((card) => ({
+      ...toFighter(card),
+      owned: card.quantity > 0,
+    }));
   }, [catalog, collection]);
 
   const isLoading = (!catalog || !collection) && !loadError;
@@ -188,7 +189,7 @@ export default function Collezione() {
             {visibleCards.map((card) => (
               <li key={card.number} className="collection-cell">
                 <div className="collection-cell__card">
-                  <FighterCard fighter={card} owned={card.owned} />
+                  <CatalogCard fighter={card} owned={card.owned} />
                   <button
                     type="button"
                     className="collection-cell__open"

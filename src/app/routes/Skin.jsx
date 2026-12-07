@@ -1,4 +1,4 @@
-/** Negozio Skin cosmetiche (Figma: SKIN) — Anteprima. */
+/** Skin section of the shop (Figma: SKIN) — preview. */
 import FighterCard from '../../components/FighterCard.jsx';
 import Placeholder from '../../components/Placeholder.jsx';
 import Price from '../../components/Price.jsx';
@@ -6,7 +6,7 @@ import Avatar from '../../components/Avatar.jsx';
 import { PREVIEW_CARD_SKINS, PREVIEW_AVATAR_SKINS, ACTIVE_SKINS } from '../../data/previewSkins.js';
 import './Skin.css';
 
-/** Crea un fighter fittizio per mostrare l'anteprima della skin carta dentro una FighterCard. */
+// Builds a fake fighter so the card skin can be previewed inside a FighterCard.
 function createPreviewFighter(skin) {
   return {
     number: 'SKIN',
@@ -26,20 +26,20 @@ export default function Skin() {
   const activeAvatarSkin = PREVIEW_AVATAR_SKINS.find((s) => s.id === ACTIVE_SKINS.avatar);
 
   return (
-    <div className="container skin">
-      <Placeholder
-        eyebrow="Personalizzazione"
-        headingLevel={1}
-        title="Negozio Skin"
-        description="Scegli skin per personalizzare l'aspetto delle tue carte e del tuo avatar. Le skin sono puramente cosmetiche e non influiscono sul gameplay."
-      >
-        {/* ---------- Skin Carte ---------- */}
+    <Placeholder
+      eyebrow="Personalizzazione"
+      headingLevel={2}
+      title="Skin"
+      description="Scegli skin per personalizzare l'aspetto delle tue carte e del tuo avatar. Le skin sono puramente cosmetiche e non influiscono sul gameplay."
+    >
+      <div className="skin-sections">
+        {/* ---------- Card skins ---------- */}
         <section className="skin-section" aria-labelledby="card-skins-title">
           <header className="skin-section__header">
             <p className="eyebrow">Skin Carte</p>
-            <h2 id="card-skins-title" className="skin-section__title">
+            <h3 id="card-skins-title" className="skin-section__title">
               Personalizza le tue carte
-            </h2>
+            </h3>
           </header>
           <ul className="skin-grid" role="list">
             {PREVIEW_CARD_SKINS.map((skin) => (
@@ -51,7 +51,7 @@ export default function Skin() {
                   <FighterCard fighter={createPreviewFighter(skin)} owned={true} />
                 </article>
                 <div className="skin-tile__info">
-                  <h3 className="skin-tile__name">{skin.name}</h3>
+                  <h4 className="skin-tile__name">{skin.name}</h4>
                   <p className="skin-tile__description">{skin.description}</p>
                   <div className="skin-tile__actions">
                     <Price amount={skin.price} size="md" />
@@ -70,13 +70,13 @@ export default function Skin() {
           </ul>
         </section>
 
-        {/* ---------- Skin Avatar ---------- */}
+        {/* ---------- Avatar skins ---------- */}
         <section className="skin-section" aria-labelledby="avatar-skins-title">
           <header className="skin-section__header">
             <p className="eyebrow">Skin Avatar</p>
-            <h2 id="avatar-skins-title" className="skin-section__title">
+            <h3 id="avatar-skins-title" className="skin-section__title">
               Personalizza il tuo profilo
-            </h2>
+            </h3>
           </header>
           <ul className="skin-grid" role="list">
             {PREVIEW_AVATAR_SKINS.map((skin) => (
@@ -95,7 +95,7 @@ export default function Skin() {
                   </div>
                 </article>
                 <div className="skin-tile__info">
-                  <h3 className="skin-tile__name">{skin.name}</h3>
+                  <h4 className="skin-tile__name">{skin.name}</h4>
                   <p className="skin-tile__description">{skin.description}</p>
                   <div className="skin-tile__actions">
                     <Price amount={skin.price} size="md" />
@@ -114,13 +114,13 @@ export default function Skin() {
           </ul>
         </section>
 
-        {/* ---------- Le tue skin attive ---------- */}
+        {/* ---------- Active skins ---------- */}
         <section className="skin-active" aria-labelledby="active-title">
           <header className="skin-section__header">
             <p className="eyebrow">Attive ora</p>
-            <h2 id="active-title" className="skin-section__title">
+            <h3 id="active-title" className="skin-section__title">
               Le tue skin attive
-            </h2>
+            </h3>
           </header>
           <div className="skin-active__strip">
             {activeCardSkin && (
@@ -149,7 +149,7 @@ export default function Skin() {
             )}
           </div>
         </section>
-      </Placeholder>
-    </div>
+      </div>
+    </Placeholder>
   );
 }

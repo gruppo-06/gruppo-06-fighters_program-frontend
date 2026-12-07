@@ -1,10 +1,12 @@
-/** Negozio dei pacchetti (Figma: NEGOZIO). */
+/** Shop (Figma: NEGOZIO): packs and skins sections on the same page. */
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import PackCard, { PackContents } from '../../components/PackCard.jsx';
 import Placeholder from '../../components/Placeholder.jsx';
 import Price from '../../components/Price.jsx';
+import { SHOP_SECTIONS, shopSectionFromSearch } from './negozio/shopSections.js';
+import Skin from './Skin.jsx';
 import { ApiError, api } from '../../services/api.js';
 import { toFighter } from '../../services/cards.js';
 import { notifyCreditsChanged } from '../../services/auth.js';
@@ -24,6 +26,9 @@ function newIdempotencyKey() {
 
 export default function Negozio() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const section = shopSectionFromSearch(searchParams.toString());
+  const showingSkin = section === 'skin';
   const [packs, setPacks] = useState([]);
   const credits = useCredits();
   const [daily, setDaily] = useState(null);
@@ -158,10 +163,7 @@ export default function Negozio() {
       <header className="shop-header">
         <div className="shop-header__title">
           <p className="eyebrow">Negozio</p>
-          <h1>Apri. Scopri. Colleziona.</h1>
-          <Link to="/skin" className="button button--secondary shop-header__skin-link">
-            Skin
-          </Link>
+          <h1>{showingSkin ? 'Personalizza il tuo stile.' : 'Apri. Scopri. Colleziona.'}</h1>
         </div>
         <div className="shop-balance">
           <div>
@@ -198,89 +200,115 @@ export default function Negozio() {
         </div>
       </header>
 
-      {error && (
-        <p className="shop-error" role="alert">
-          {error}
-        </p>
-      )}
+      <nav className="shop-tabs" aria-label="Sezioni del negozio">
+        <ul role="list">
+          {SHOP_SECTIONS.map(({ id, label, to }) => (
+            <li key={id}>
+              <Link
+                to={to}
+                className="shop-tabs__link"
+                aria-current={section === id ? 'page' : undefined}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-      {featured && (
-        <section className="shop-featured" aria-labelledby="featured-title">
-          {featured.image ? (
-            <img className="shop-featured__image" src="/images/home/apri-pacchetti.webp" alt="" />
-          ) : (
-            <Icon name="image" size={24} className="shop-featured__placeholder-icon" />
+      {showingSkin && <Skin />}
+
+      {!showingSkin && (
+        <>
+          {error && (
+            <p className="shop-error" role="alert">
+              {error}
+            </p>
           )}
-          <p className="eyebrow">Pacchetto in evidenza</p>
-          <h2 id="featured-title" className="shop-featured__title">
-            {featured.name}
-          </h2>
-          <p className="shop-featured__description">{featured.description}</p>
-          <PackContents contents={featured.contents} className="shop-featured__contents" />
-          <div className="shop-featured__actions">
-            <Price amount={featured.price} size="lg" />
-            <button
-              type="button"
-              className="button button--lg"
-              onClick={() => setSelectedPack(featured)}
-            >
-              Apri ora
-              <Icon name="arrow-right" size={16} />
-            </button>
-          </div>
-        </section>
+
+          {featured && (
+            <section className="shop-featured" aria-labelledby="featured-title">
+              {featured.image ? (
+                <img
+                  className="shop-featured__image"
+                  src="/images/home/apri-pacchetti.webp"
+                  alt=""
+                />
+              ) : (
+                <Icon name="image" size={24} className="shop-featured__placeholder-icon" />
+              )}
+              <p className="eyebrow">Pacchetto in evidenza</p>
+              <h2 id="featured-title" className="shop-featured__title">
+                {featured.name}
+              </h2>
+              <p className="shop-featured__description">{featured.description}</p>
+              <PackContents contents={featured.contents} className="shop-featured__contents" />
+              <div className="shop-featured__actions">
+                <Price amount={featured.price} size="lg" />
+                <button
+                  type="button"
+                  className="button button--lg"
+                  onClick={() => setSelectedPack(featured)}
+                >
+                  Apri ora
+                  <Icon name="arrow-right" size={16} />
+                </button>
+              </div>
+            </section>
+          )}
+
+          <section className="shop-catalog" aria-labelledby="catalog-title">
+            <header className="section-header">
+              <p className="eyebrow">Catalogo</p>
+              <h2 id="catalog-title" className="section-header__title">
+                Tutti i pacchetti
+              </h2>
+            </header>
+            <ul className="shop-catalog__grid" role="list">
+              {packs.map((pack) => (
+                <li key={pack.id}>
+                  <PackCard
+                    {...pack}
+                    onBuy={() => setSelectedPack(pack)}
+                    buying={purchasingPackId === pack.id}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Pacchetti non ancora nel backend: anteprime oscurate, come le altre sezioni "In arrivo" */}
+          <Placeholder
+            eyebrow="Pacchetti"
+            title="Pacchetti di fazione"
+            description="Pacchetti dedicati a una sola confederazione, per completare più in fretta la tua fazione preferita."
+          >
+            <ul className="shop-catalog__grid shop-catalog__grid--wide" role="list">
+              {FACTION_PACKS.map((pack) => (
+                <li key={pack.id}>
+                  <PackCard {...pack} comingSoon />
+                </li>
+              ))}
+            </ul>
+          </Placeholder>
+
+          <Placeholder
+            eyebrow="Pacchetti"
+            title="Vittoria e pacchetti per rarità"
+            description="Ogni carta si possiede una sola volta: se in un pacchetto trovi una carta che hai già, diventa crediti (10 Comune · 25 Rara · 60 Epica · 150 Leggendaria)."
+          >
+            <ul className="shop-catalog__grid shop-catalog__grid--wide" role="list">
+              {[VICTORY_PACK, ...RARITY_PACKS].map((pack) => (
+                <li key={pack.id}>
+                  <PackCard {...pack} comingSoon />
+                </li>
+              ))}
+            </ul>
+          </Placeholder>
+
+          <MercatoDelGiorno />
+        </>
       )}
-
-      <section className="shop-catalog" aria-labelledby="catalog-title">
-        <header className="section-header">
-          <p className="eyebrow">Catalogo</p>
-          <h2 id="catalog-title" className="section-header__title">
-            Tutti i pacchetti
-          </h2>
-        </header>
-        <ul className="shop-catalog__grid" role="list">
-          {packs.map((pack) => (
-            <li key={pack.id}>
-              <PackCard
-                {...pack}
-                onBuy={() => setSelectedPack(pack)}
-                buying={purchasingPackId === pack.id}
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Pacchetti non ancora nel backend: anteprime oscurate, come le altre sezioni "In arrivo" */}
-      <Placeholder
-        eyebrow="Pacchetti"
-        title="Pacchetti di fazione"
-        description="Pacchetti dedicati a una sola confederazione, per completare più in fretta la tua fazione preferita."
-      >
-        <ul className="shop-catalog__grid shop-catalog__grid--wide" role="list">
-          {FACTION_PACKS.map((pack) => (
-            <li key={pack.id}>
-              <PackCard {...pack} comingSoon />
-            </li>
-          ))}
-        </ul>
-      </Placeholder>
-
-      <Placeholder
-        eyebrow="Pacchetti"
-        title="Vittoria e pacchetti per rarità"
-        description="Ogni carta si possiede una sola volta: se in un pacchetto trovi una carta che hai già, diventa crediti (10 Comune · 25 Rara · 60 Epica · 150 Leggendaria)."
-      >
-        <ul className="shop-catalog__grid shop-catalog__grid--wide" role="list">
-          {[VICTORY_PACK, ...RARITY_PACKS].map((pack) => (
-            <li key={pack.id}>
-              <PackCard {...pack} comingSoon />
-            </li>
-          ))}
-        </ul>
-      </Placeholder>
-
-      <MercatoDelGiorno />
 
       {selectedPack && (
         <DettaglioPacchetto

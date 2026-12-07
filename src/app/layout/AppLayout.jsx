@@ -9,6 +9,7 @@ import './AppLayout.css';
 const NAV_LINKS = [
   // end: "Home" è attiva solo su /app, non su tutte le pagine sotto /app
   { to: '/', label: 'Home', end: true },
+  // The skins shop is the "Skin" section of /negozio (?sezione=skin): no separate entry
   { to: '/negozio', label: 'Negozio' },
   { to: '/collezione', label: 'Collezione' },
   { to: '/mazzi', label: 'Mazzi' },

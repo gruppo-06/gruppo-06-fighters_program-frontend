@@ -12,9 +12,9 @@ import RequireAuth from './RequireAuth.jsx';
 import Accesso from './routes/Accesso.jsx';
 import Amici from './routes/Amici.jsx';
 import FriendProfile from './routes/amici/FriendProfile.jsx';
+import Home from './routes/Home.jsx';
 import AperturaPacchetto from './routes/AperturaPacchetto.jsx';
 import Collezione from './routes/Collezione.jsx';
-import Home from './routes/Home.jsx';
 import Negozio from './routes/Negozio.jsx';
 import NotFound from './routes/NotFound.jsx';
 import Mazzi from './routes/Mazzi.jsx';
@@ -55,6 +55,7 @@ export const router = createBrowserRouter(
         </RequireAuth>
       ),
       children: [
+        // Home dell'area giocatore: riassunto di partite, collezione e mazzi
         { index: true, element: <Home /> },
         { path: 'negozio', element: <Negozio /> },
         { path: 'skin', element: <Skin /> },

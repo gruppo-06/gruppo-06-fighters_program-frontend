@@ -3,7 +3,10 @@
  *   <header class="section-header [section-header--center]">
  *     <p class="eyebrow">Come funziona</p>
  *     <h2 class="section-header__title">Dal pacchetto alla vittoria</h2>
+ *     <p class="section-header__lead">Sottotitolo della sezione</p>
  *   </header>
+ *   … contenuto della sezione …
+ *   <div class="section-actions"><a class="button">…</a></div>
  */
 .eyebrow {
   display: inline-flex;
@@ -41,6 +44,26 @@
   font-size: var(--font-size-4xl);
   line-height: var(--line-height-display);
   text-transform: uppercase;
+}
+
+/* Sottotitolo: un paragrafo subito dopo il titolo, non un altro heading */
+.section-header__lead {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-body);
+}
+
+.section-header__lead .icon {
+  --icon-size: 1em;
+  vertical-align: -0.125em;
+}
+
+/* Call to action di una sezione: in fondo, dopo il contenuto, allineata a sinistra */
+.section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: var(--space-3);
 }
 
 @media (min-width: 48rem) {

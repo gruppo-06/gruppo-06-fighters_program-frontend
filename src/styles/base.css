@@ -93,6 +93,7 @@ a:hover {
 }
 
 .site-logo {
+  flex-shrink: 0; /* con molte voci nella barra non deve rimpicciolirsi */
   font-family: var(--font-display);
   font-size: var(--font-size-lg);
   line-height: 1;
@@ -122,6 +123,51 @@ a:hover {
 /* Gioca resta sempre accanto all'hamburger */
 .site-header__actions > .button {
   order: 1;
+}
+
+/* Telefoni stretti: logo e pulsanti più compatti, così tutto sta su una riga */
+@media (max-width: 29.99rem) {
+  .site-header__inner {
+    column-gap: var(--space-3);
+  }
+
+  .site-logo img {
+    width: 6rem;
+  }
+
+  .site-header__actions {
+    gap: var(--space-2);
+  }
+
+  .site-header__actions > .button {
+    padding-inline: var(--space-2);
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* "Esci" nel menu: solo su mobile, dove non sta nell'header (vedi UserMenu.css) */
+.site-nav__logout {
+  display: block;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-top: 1px solid var(--color-border-default);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.site-nav__logout:hover {
+  color: var(--color-text-primary);
+}
+
+@media (min-width: 48rem) {
+  .site-nav__logout-item {
+    display: none;
+  }
 }
 
 .site-nav-toggle {
@@ -244,7 +290,31 @@ main p + p {
   font-size: var(--font-size-sm);
 }
 
-.site-footer__inner {
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-8);
+  row-gap: var(--space-2);
+}
+
+/*
+ * Footer del sito pubblico:
+ * [marchio: logo + descrizione] [Esplora] [Informazioni]
+ * ------------------------------------------------------
+ * [copyright]
+ */
+.site-footer:has(.site-footer__main) {
+  padding-block: var(--space-14) var(--space-8);
+}
+
+.site-footer__main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10) var(--space-8);
+}
+
+.site-footer__brand {
+  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -252,15 +322,47 @@ main p + p {
 }
 
 .site-footer__logo img {
-  width: 7rem;
+  width: 10rem;
   height: auto;
 }
 
-.site-footer ul {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--space-8);
-  row-gap: var(--space-2);
+.site-footer__tagline {
+  max-width: 22rem;
+  line-height: var(--line-height-body);
+}
+
+.site-footer__title {
+  margin-bottom: var(--space-4);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.site-footer__group ul {
+  flex-direction: column;
+  row-gap: var(--space-3);
+}
+
+/* Esplora (voci della navbar): 7 voci su due colonne, riempite dall'alto in basso */
+.site-footer__group--esplora {
+  grid-column: 1 / -1;
+}
+
+.site-footer__group--esplora ul {
+  display: grid;
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  column-gap: var(--space-12);
+}
+
+.site-footer__bottom {
+  margin-top: var(--space-10);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border-default);
+  font-size: var(--font-size-xs);
 }
 
 .site-footer a {
@@ -277,10 +379,19 @@ main p + p {
     font-size: var(--font-size-2xl);
   }
 
-  .site-footer__inner {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+  /* Marchio a sinistra, gruppi di link raccolti a destra */
+  .site-footer__main {
+    grid-template-columns: minmax(0, 1fr) repeat(2, max-content);
+    column-gap: var(--space-24);
+  }
+
+  .site-footer__brand,
+  .site-footer__group--esplora {
+    grid-column: auto;
+  }
+
+  .site-footer__logo img {
+    width: 11.25rem;
   }
 }
 
@@ -333,5 +444,17 @@ main p + p {
     inset-inline: 0;
     width: auto;
     height: 2px;
+  }
+}
+
+/* Desktop stretto (area giocatore: 9 voci + Gioca, crediti, nickname, Esci): spazi ridotti */
+@media (min-width: 75rem) and (max-width: 89.99rem) {
+  .site-header__inner {
+    column-gap: var(--space-6);
+    padding-inline: var(--space-6);
+  }
+
+  .site-nav ul {
+    gap: var(--space-5);
   }
 }

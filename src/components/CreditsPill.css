@@ -11,5 +11,6 @@
 }
 
 .credits-pill__icon {
+  --icon-size: 1rem; /* come <Icon size={16}> nella SPA, anche per l'icona CSS del sito pubblico */
   color: var(--color-accent-link);
 }

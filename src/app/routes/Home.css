@@ -1,49 +1,33 @@
+/* Home dell'area giocatore (Home.jsx). Mobile-first. */
+
 .player-home {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-8);
-  padding-block: var(--space-10);
+  padding-block: var(--space-8) var(--space-16);
 }
 
-.player-home__welcome {
-  padding-top: var(--space-10);
-}
-
-.player-home__title {
-  display: grid;
-  margin-block: var(--space-2) var(--space-4);
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 7vw, 5.5rem);
-  line-height: 0.95;
-  text-transform: uppercase;
-}
-
-.player-home__title-accent {
-  color: var(--color-accent-highlight);
-}
-
-.player-home__balance {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+/* Spaziature gestite con gap: annulliamo quelle generiche di base.css */
+.player-home p {
   margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
 }
 
-/* ---------- Gioca subito ---------- */
-.player-home__play {
+.player-home section + section {
+  margin-top: 0;
+}
+
+/* ---------- Hero ---------- */
+.player-home-hero {
   --cut: var(--cut-lg);
   position: relative;
   isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 20rem;
+  padding: var(--space-8) var(--space-6);
   overflow: hidden;
-  display: grid;
-  gap: var(--space-6);
-  padding: var(--space-8);
-  border: 1px solid var(--color-accent-primary);
-  background:
-    radial-gradient(circle at 100% 0%, var(--color-accent-primary-dark), transparent 55%),
-    var(--color-background-surface-sunken);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-background-placeholder);
   clip-path: polygon(
     0 0,
     100% 0,
@@ -53,245 +37,288 @@
   );
 }
 
-.player-home__play-art {
+.player-home-hero__image {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 30%;
-  opacity: 0.55;
-  mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 40%) 35%, #000 75%);
+  filter: saturate(1.15);
 }
 
-.player-home__play-title {
-  margin: 0;
+/* Sfumatura da sinistra e dal basso: il testo resta leggibile, i fighter si vedono */
+.player-home-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, var(--color-background-page) 0%, transparent 70%),
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-background-page) 85%, transparent) 0,
+      color-mix(in srgb, var(--color-background-page) 40%, transparent) 30rem,
+      transparent 44rem
+    );
+}
+
+.player-home-hero__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.player-home-hero__title {
   font-family: var(--font-display);
   font-size: var(--font-size-5xl);
   line-height: var(--line-height-display);
   text-transform: uppercase;
+  text-shadow: 0 0.25rem 1.5rem rgb(0 0 0 / 0.55);
+  overflow-wrap: anywhere;
 }
 
-.player-home__hint {
-  margin: var(--space-1) 0 0;
-  color: var(--color-text-secondary);
-}
-
-.player-home__form {
-  display: grid;
-  gap: var(--space-4);
-  align-items: end;
-}
-
-@media (min-width: 56rem) {
-  .player-home__form {
-    grid-template-columns: minmax(12rem, 1fr) 2fr auto;
-  }
-}
-
-.player-home__field {
-  display: grid;
-  gap: var(--space-1);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-}
-
-.player-home__field select {
-  padding: var(--space-3);
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-background-surface);
+.player-home-hero__lead {
+  max-width: 30rem;
   color: var(--color-text-primary);
-  font: inherit;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-body);
+  text-shadow: 0 1px 0.75rem rgb(0 0 0 / 0.7);
 }
 
-.player-home__modes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  margin: 0;
-  padding: 2px;
+.player-home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.player-home-hero__streak {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: color-mix(in srgb, var(--color-background-surface-sunken) 80%, transparent);
   border: 1px solid var(--color-border-strong);
-  background: var(--color-background-surface);
-}
-
-.player-home__modes legend {
-  margin-bottom: var(--space-1);
-  padding: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-}
-
-.player-home__mode {
-  position: relative;
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3);
-  border: 1px solid transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.player-home__mode input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.player-home__mode:has(input:checked) {
-  border-color: var(--color-accent-primary);
-  background: var(--color-background-surface-sunken);
-  color: var(--color-text-primary);
-}
-
-.player-home__mode:has(input:focus-visible) {
-  outline: 2px solid var(--color-accent-highlight);
-  outline-offset: 1px;
-}
-
-.player-home__mode-name {
-  font-weight: var(--font-weight-semibold);
-}
-
-.player-home__mode-hint {
   font-size: var(--font-size-sm);
 }
 
-.player-home__start {
-  justify-content: center;
-  min-width: 12rem;
-}
-
-.player-home__start:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-
-.player-home__error {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--color-accent-highlight);
-}
-
-.player-home__link {
-  justify-self: start;
+.player-home-hero__streak .svg-icon,
+.player-home-hero__actions .button .svg-icon {
   color: var(--color-accent-link);
 }
 
+.player-home-hero__actions .button:not(.button--secondary) .svg-icon {
+  color: currentColor;
+}
+
+/* ---------- Numeri delle partite ---------- */
+.player-home-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+.player-home-stat--win .stat-box__value {
+  color: var(--color-success);
+}
+
+.player-home-stat--loss .stat-box__value {
+  color: var(--color-accent-highlight);
+}
+
 /* ---------- Riquadri ---------- */
-.player-home__grid {
+.player-home-grid {
   display: grid;
   gap: var(--space-6);
 }
 
-@media (min-width: 56rem) {
-  .player-home__grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.player-home__card {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: var(--space-3);
-  overflow: hidden;
-  padding: 0 var(--space-6) var(--space-6);
+.player-home-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
   border: 1px solid var(--color-border-default);
   background: var(--color-background-surface);
 }
 
-.player-home__card p {
-  margin: 0;
-}
-
-.player-home__card-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--font-size-3xl);
-  line-height: var(--line-height-tight);
-  text-transform: uppercase;
-}
-
-.player-home__matches {
-  display: grid;
-  gap: var(--space-2);
-  width: 100%;
-  margin: 0;
-  padding: 0;
-}
-
-.player-home__matches li {
+.player-home-panel__header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
 }
 
-.player-home__date {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.player-home__card-art {
-  justify-self: stretch;
-  width: calc(100% + 2 * var(--space-6));
-  max-width: none;
-  height: 9rem;
-  margin: 0 calc(-1 * var(--space-6)) var(--space-2);
-  object-fit: cover;
-  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-}
-
-/* ---------- I tuoi fighter: ventaglio di carte come nella home pubblica ---------- */
-.player-home__fighters {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-6);
-  padding-block: var(--space-6) var(--space-10);
-}
-
-.player-home__fighters-header {
-  text-align: center;
-}
-
-.player-home__fighters-title {
-  margin: 0;
+.player-home-panel__title {
   font-family: var(--font-display);
-  font-size: var(--font-size-5xl);
+  font-size: var(--font-size-3xl);
   line-height: var(--line-height-display);
   text-transform: uppercase;
 }
 
-.player-home__fan {
+.player-home-panel__link,
+.player-home-panel__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-accent-link);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.player-home-panel__link:hover,
+.player-home-panel__cta:hover {
+  text-decoration: underline;
+}
+
+/* La CTA in fondo al riquadro */
+.player-home-panel__cta {
+  margin-top: auto;
+}
+
+.player-home-status,
+.player-home-count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.player-home-empty {
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.player-home-empty a {
+  color: var(--color-accent-link);
+}
+
+/* Righe di partite, sfide e mazzi (come .sfide-row di Sfide.css) */
+.player-home-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.player-home-row {
   display: flex;
-  justify-content: center;
-  width: 100%;
-  margin: 0;
-  padding: var(--space-6) 0;
-  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-background-surface-sunken);
 }
 
-.player-home__fan li {
-  flex: 0 1 11rem;
-  margin-inline: -0.75rem;
-  rotate: calc(var(--offset) * 4deg);
-  translate: 0 calc(var(--offset) * var(--offset) * 0.35rem);
-  transition:
-    translate 0.2s ease,
-    rotate 0.2s ease;
+.player-home-row__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-weight: var(--font-weight-semibold);
 }
 
-.player-home__fan li:hover {
-  z-index: 1;
-  rotate: 0deg;
-  translate: 0 -1rem;
+.player-home-row__meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }
 
-/* I riquadri sono affiancati: niente spazio extra tra sezioni consecutive */
-.player-home__grid > section + section {
-  margin-top: 0;
+.player-home-row__action {
+  flex-shrink: 0;
+  color: var(--color-accent-link);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.player-home .player-home-result--win {
+  --tag-color: var(--color-success);
+}
+
+.player-home .player-home-result--loss {
+  --tag-color: var(--color-accent-highlight);
+}
+
+.player-home .player-home-result--draw {
+  --tag-color: var(--color-text-muted);
+}
+
+/* ---------- Collezione ---------- */
+.player-home-big {
+  font-family: var(--font-display);
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 0.9;
+}
+
+.player-home-big__of {
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+}
+
+.player-home-meters {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Versione compatta: fazione e numero sulla stessa riga, barra sotto */
+.player-home-meters .meter-stat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: var(--space-3);
+}
+
+.player-home-meters .meter-stat__label {
+  color: var(--color-text-secondary);
+}
+
+.player-home-meters .meter-stat__value {
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.player-home-meters .meter-stat__bar {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Trofei (anteprima oscurata) ---------- */
+.player-home-trophies {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 48rem) {
+  .player-home-hero {
+    min-height: 22rem;
+    padding: var(--space-10);
+  }
+
+  .player-home-hero__title {
+    font-size: var(--font-size-6xl);
+  }
+
+  .player-home-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .player-home-trophies {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ---------- Desktop: riquadri su due colonne ---------- */
+@media (min-width: 64rem) {
+  .player-home-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

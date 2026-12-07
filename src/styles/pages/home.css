@@ -19,7 +19,7 @@
   isolation: isolate;
   display: flex;
   align-items: flex-end;
-  min-height: 40rem;
+  min-height: 46rem;
   padding-block: var(--space-24) var(--space-12);
   overflow: hidden;
   background: var(--color-background-placeholder);
@@ -27,15 +27,21 @@
 
 .hero__image {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: -2;
   width: 100%;
-  height: 100%;
+  height: 60%; /* mobile: solo la parte alta, così il fighter centrale non è troppo ingrandito */
   object-fit: cover;
   object-position: center top;
+  /* L'illustrazione ha colori pieni: li ravviviamo un po' invece di scurirli */
+  filter: saturate(1.15) brightness(1.05);
+  animation: hero-zoom 1.8s ease-out both;
 }
 
-/* Sfumatura da sinistra (leggibilità del testo) e verso il basso (stacco con la pagina) */
+/*
+ * Sfumatura da sinistra solo dietro il testo (il resto dell'illustrazione resta
+ * pieno) e verso il basso, corta, per lo stacco con la pagina.
+ */
 .hero::before,
 .hero::after {
   content: '';
@@ -44,17 +50,33 @@
   z-index: -1;
 }
 
+/* Mobile: l'illustrazione in alto, il testo sotto, sulla parte che sfuma nella pagina */
 .hero::before {
   background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--color-background-page) 95%, transparent) 0%,
-    color-mix(in srgb, var(--color-background-page) 70%, transparent) 45%,
-    color-mix(in srgb, var(--color-background-page) 10%, transparent) 80%
+    to bottom,
+    transparent 25%,
+    color-mix(in srgb, var(--color-background-page) 85%, transparent) 50%,
+    var(--color-background-page) 60%
   );
 }
 
+@media (min-width: 48rem) {
+  .hero__image {
+    height: 100%;
+  }
+
+  .hero::before {
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-background-page) 85%, transparent) 0,
+      color-mix(in srgb, var(--color-background-page) 60%, transparent) 30rem,
+      transparent 46rem
+    );
+  }
+}
+
 .hero::after {
-  background: linear-gradient(to bottom, transparent 53%, var(--color-background-page));
+  background: linear-gradient(to bottom, transparent 75%, var(--color-background-page));
 }
 
 .hero__content {
@@ -64,10 +86,48 @@
   gap: var(--space-5);
 }
 
+/* Ingresso: titolo, testo, pulsanti e numeri salgono in sequenza */
+.hero__content > * {
+  animation: hero-rise 0.7s ease-out both;
+}
+
+.hero__content > :nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.hero__content > :nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.hero__content > :nth-child(4) {
+  animation-delay: 0.36s;
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__image,
+  .hero__content > * {
+    animation: none;
+  }
+}
+
 .hero__title {
   font-size: var(--font-size-5xl);
   line-height: 1;
   text-transform: uppercase;
+  text-shadow: 0 0.25rem 1.5rem rgb(0 0 0 / 0.55);
 }
 
 .hero__title span {
@@ -79,8 +139,9 @@
 }
 
 .hero__lead {
-  max-width: 35rem;
-  color: var(--color-text-secondary);
+  max-width: 30rem;
+  color: var(--color-text-primary);
+  text-shadow: 0 1px 0.75rem rgb(0 0 0 / 0.7);
   font-size: var(--font-size-lg);
   line-height: var(--line-height-body);
 }
@@ -125,6 +186,11 @@
   gap: var(--space-6);
   padding-block: var(--space-16) var(--space-16);
   overflow: hidden;
+}
+
+/* Intestazione e CTA restano nella colonna del container, il ventaglio al centro */
+.home-fighters > .container {
+  align-self: stretch;
 }
 
 /*
@@ -269,70 +335,112 @@
   gap: var(--space-8);
 }
 
-.step-grids {
+/*
+ * I passi, uno per riga. L'immagine arriva fino al testo e sfuma nel colore
+ * di sfondo della home: su mobile verso il basso (il testo parte dalla sfumatura),
+ * da 48rem verso il lato del testo, che le sta in parte sopra.
+ */
+.journey {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-12);
+  margin-top: var(--space-4);
 }
 
-.step-grid {
+.journey-step {
+  --fade-to: to bottom;
   display: grid;
-  gap: var(--space-5);
 }
 
-/* Card con immagine: la foto riempie tutta la card, il testo sta in basso sopra la foto */
-.step-card.step-card--image {
+.journey-step__media {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end; /* testo in basso */
-  min-height: 18rem; /* altezza minima su mobile/tablet */
-  padding: 0;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  isolation: isolate;
+  background: var(--color-background-placeholder);
 }
 
-.step-card__image {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-
-/* Sfumatura scura sotto il testo per leggerlo bene */
-.step-card--image::after {
+/* Ombra del colore dello sfondo: l'immagine sfuma verso il testo */
+.journey-step__media::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
   background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--color-background-page) 92%, transparent) 0%,
-    color-mix(in srgb, var(--color-background-page) 55%, transparent) 40%,
-    transparent 75%
+    var(--fade-to),
+    transparent 45%,
+    color-mix(in srgb, var(--color-background-page) 70%, transparent) 75%,
+    var(--color-background-page) 100%
   );
 }
 
-.step-card__content {
-  padding: var(--space-5) var(--space-6) var(--space-6);
+.journey-step__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* ---------- Fazioni ---------- */
-.home-factions__header {
+/* Passando col mouse sul passo (immagine o testo) l'immagine si avvicina */
+@media (hover: hover) and (pointer: fine) {
+  .journey-step:hover .journey-step__image {
+    transform: scale(1.06);
+  }
+}
+
+.journey-step__body {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * var(--space-12));
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-4);
 }
 
-.home-factions__intro {
-  max-width: 17.5rem;
+/* "01  Negozio": numero del passo e nome della sezione del sito */
+.journey-step__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-accent-highlight);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.journey-step__label > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.journey-step__label .icon {
+  --icon-size: 1.125rem;
+}
+
+.journey-step__number {
+  color: transparent;
+  font-family: var(--font-display);
+  font-size: var(--font-size-4xl);
+  line-height: 1;
+  letter-spacing: 0;
+  -webkit-text-stroke: 1px var(--color-accent-highlight);
+}
+
+/* Titolo del passo (h3): sempre più piccolo del titolo della sezione (h2) */
+.journey-step__title {
+  font-size: var(--font-size-2xl);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.journey-step__text {
+  max-width: 32rem;
   color: var(--color-text-secondary);
   line-height: var(--line-height-body);
 }
 
+/* ---------- Fazioni ---------- */
 /* Su mobile le fazioni scorrono in orizzontale */
 .faction-list {
   display: grid;
@@ -350,6 +458,7 @@
 
 .faction-card {
   display: block;
+  aspect-ratio: auto; /* la card è alta quanto l'immagine, senza spazio vuoto sotto */
   padding: 0;
   background: none;
   border: 0;
@@ -385,21 +494,12 @@
   );
 }
 
-.trophy-panel__text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
-}
-
 .trophy-panel__title {
   max-width: 31.25rem;
 }
 
-.trophy-panel__lead {
+.trophy-panel__header .section-header__lead {
   max-width: 30rem;
-  color: var(--color-text-secondary);
-  line-height: var(--line-height-body);
 }
 
 .trophy-list {
@@ -418,12 +518,11 @@
   --cut: var(--cut-lg);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--space-8);
   min-height: 27.5rem;
   padding: var(--space-12) var(--space-6);
-  text-align: center;
   border: 1px solid var(--color-border-default);
   background:
     linear-gradient(
@@ -441,41 +540,17 @@
   );
 }
 
-.cta-panel__title {
-  font-size: var(--font-size-4xl);
-  line-height: 0.9;
-  text-transform: uppercase;
-}
-
-.cta-panel__lead {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-lg);
-  line-height: var(--line-height-body);
-  text-wrap: balance;
-}
-
-.cta-panel__lead .icon {
-  --icon-size: 1em;
-  vertical-align: -0.125em;
-}
-
-.cta-panel__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
-  padding-top: var(--space-2);
-}
-
 /* ---------- Tablet ---------- */
 @media (min-width: 48rem) {
+  /* Alta metà della larghezza come l'illustrazione (2:1): si vede intera, senza tagli ai lati */
   .hero {
-    min-height: 48.75rem;
+    min-height: clamp(40rem, 50vw, 56rem);
     padding-block: var(--space-30) var(--space-16);
   }
 
+  /* Più compatto del Display/XL (120px): copre meno l'illustrazione */
   .hero__title {
-    font-size: var(--font-size-display);
+    font-size: var(--font-size-6xl);
   }
 
   .hero__stats {
@@ -495,44 +570,66 @@
     padding-block: var(--space-20);
   }
 
-  .step-grid {
-    grid-template-columns: 1fr 1fr;
+  /*
+   * Griglia a 12 colonne: l'immagine ne occupa 8, il testo 6,
+   * quindi il testo sta sopra le ultime 2 colonne dell'immagine, nella sfumatura.
+   * A righe alterne l'immagine passa dall'altra parte.
+   */
+  .journey-step {
+    --fade-to: to right;
+    grid-template-columns: repeat(12, 1fr);
+    align-items: center;
   }
 
-  .step-grid--featured > :first-child {
-    grid-column: 1 / -1;
+  .journey-step__media,
+  .journey-step__body {
+    grid-row: 1;
+  }
+
+  .journey-step__media {
+    grid-column: 1 / 9;
+  }
+
+  .journey-step__body {
+    grid-column: 7 / 13;
+    margin-top: 0;
+    padding-left: var(--space-6);
+  }
+
+  /* Passi dispari (1, 3, 5): il testo sta a destra ed è allineato a destra */
+  .journey-step:nth-child(odd) .journey-step__body {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .journey-step:nth-child(even) {
+    --fade-to: to left;
+  }
+
+  .journey-step:nth-child(even) .journey-step__media {
+    grid-column: 5 / 13;
+  }
+
+  .journey-step:nth-child(even) .journey-step__body {
+    grid-column: 1 / 7;
+    padding-right: var(--space-6);
+    padding-left: 0;
+  }
+
+  /* Heading/H3 del design system (il titolo della sezione qui è 60px) */
+  .journey-step__title {
+    font-size: var(--font-size-3xl);
   }
 
   .trophy-panel {
     padding: var(--space-14);
   }
-
-  .cta-panel__title {
-    font-size: var(--font-size-6xl);
-  }
 }
 
 /* ---------- Desktop ---------- */
 @media (min-width: 64rem) {
-  /* Griglia "bento" come in Figma: 660px + colonna, poi due card uguali */
-  .step-grid--featured {
-    grid-template-columns: 14fr 11fr;
-    grid-template-rows: 17.5rem 17.5rem;
-  }
-
-  .step-grid--featured > :first-child {
-    grid-column: auto;
-    grid-row: span 2;
-  }
-
-  .step-grid--pair {
-    grid-auto-rows: 18.75rem;
-  }
-
-  .home-factions__header {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
+  .journey {
+    gap: var(--space-20);
   }
 
   .faction-list {
@@ -543,10 +640,29 @@
     padding-bottom: 0;
   }
 
+  /*
+   * Testo a sinistra, trofei a destra. La CTA va sotto il testo, ma nell'HTML
+   * viene dopo i trofei, come nelle altre sezioni.
+   */
   .trophy-panel {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-10);
+    row-gap: var(--space-6);
+  }
+
+  .trophy-panel__header {
+    align-self: end;
+  }
+
+  .trophy-list {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+
+  .trophy-panel__actions {
+    align-self: start;
   }
 
   .trophy-list {
@@ -557,5 +673,16 @@
 @media (min-width: 75rem) {
   .card-fan {
     --fan-scale: 1;
+  }
+}
+
+/* ---------- Schermi grandi ----------
+ * L'header è già a tutta larghezza: anche la home e il suo footer usano più
+ * spazio invece di restare a 72rem in mezzo allo schermo. */
+@media (min-width: 90rem) {
+  .home .container,
+  .home ~ .site-footer .container {
+    max-width: 100rem;
+    padding-inline: var(--space-12);
   }
 }

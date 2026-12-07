@@ -1,299 +1,409 @@
-/** Home dell'area giocatore: si arriva qui dopo l'accesso, con la partita a un clic. */
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import FighterCard from '../../components/FighterCard.jsx';
+/**
+ * Home dell'area giocatore (rotta /app): riassunto di quello che il giocatore
+ * ha fatto nel gioco. Usa solo endpoint già esistenti del backend:
+ *   GET /me, /me/credits/daily, /matches/history, /matches/incoming,
+ *   /me/collection/progress, /me/decks
+ * Ogni sezione si carica per conto suo: se una richiesta fallisce,
+ * le altre sezioni restano visibili.
+ */
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
+import MeterStat from '../../components/MeterStat.jsx';
+import Placeholder from '../../components/Placeholder.jsx';
+import StatBox from '../../components/StatBox.jsx';
 import Tag from '../../components/Tag.jsx';
-import { ApiError, api } from '../../services/api.js';
-import { currentPlayer, notifyCreditsChanged, onCreditsChanged } from '../../services/auth.js';
-import { toFighter } from '../../services/cards.js';
+import TrophyCard from '../../components/TrophyCard.jsx';
+import { mockTrophies, TROPHY_CATEGORIES, TROPHY_TIERS } from '../../data/mockTrophies.js';
+import { api } from '../../services/api.js';
+import { notifyCreditsChanged } from '../../services/auth.js';
+import { DECK_SIZE, NEW_DECK_ID } from './mazzi/deckRules.js';
 import './Home.css';
 
-const MODES = [
-  {
-    value: 'ADVANCED',
-    label: 'Avanzata',
-    hint: 'Velocità, schivate, critici, sottocarte e carte effetto',
-  },
-  { value: 'BASE', label: 'Base', hint: 'Solo attacco e difesa' },
-];
+const RECENT_MATCHES = 5;
+const PENDING_CHALLENGES = 3;
+const SHOWN_DECKS = 4;
+const TROPHY_PREVIEW = 4;
+/** Lo storico arriva a pagine (max 100 partite): per il conteggio ne leggiamo al massimo 10. */
+const HISTORY_PAGE_SIZE = 100;
+const HISTORY_MAX_PAGES = 10;
 
 const RESULTS = {
-  WIN: { label: 'Vittoria', tone: 'rara' },
-  LOSS: { label: 'Sconfitta', tone: 'outline' },
-  DRAW: { label: 'Pareggio', tone: 'comune' },
+  WIN: { label: 'Vittoria', className: 'player-home-result--win' },
+  LOSS: { label: 'Sconfitta', className: 'player-home-result--loss' },
+  DRAW: { label: 'Pareggio', className: 'player-home-result--draw' },
 };
 
-const credits = new Intl.NumberFormat('it-IT');
-const dateFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'short' });
+const MODES = { BASE: 'Base', ADVANCED: 'Avanzata' };
 
-const RARITY_RANK = { Leggendaria: 0, Epica: 1, Rara: 2, Comune: 3 };
-const SHOWCASE_SIZE = 7;
+const dateFormatter = new Intl.DateTimeFormat('it-IT', { dateStyle: 'medium' });
+const formatDate = (value) => dateFormatter.format(new Date(value));
 
-/** Le carte migliori della collezione, dalla rarità più alta. */
-const showcase = (cards) =>
-  [...cards]
-    .sort((a, b) => RARITY_RANK[a.rarity] - RARITY_RANK[b.rarity] || a.code.localeCompare(b.code))
-    .slice(0, SHOWCASE_SIZE)
-    .map(toFighter);
-
-const newestFirst = (decks) => [...decks].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-
-function quickMatchError(error) {
-  if (!(error instanceof ApiError)) return 'Il server non risponde. Riprova tra poco.';
-  if (error.status === 409) return 'Nessun avversario disponibile al momento, riprova tra poco.';
-  if (error.status === 422) return 'Il mazzo non è valido: sistemalo nella pagina Mazzi.';
-  if (error.status === 400) return 'La modalità avanzata non è attiva sul server.';
-  return 'Non è stato possibile avviare la partita.';
+/** Stato di una sezione: { data } quando arriva, { error: true } se fallisce, null mentre carica. */
+function useSection(load) {
+  const [state, setState] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    load().then(
+      (data) => !cancelled && setState({ data }),
+      () => !cancelled && setState({ error: true }),
+    );
+    return () => {
+      cancelled = true;
+    };
+    // load è una funzione stabile definita fuori dal componente
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return state;
 }
 
+/** Tutto lo storico delle partite (fino a HISTORY_MAX_PAGES pagine), dalla più recente. */
+async function loadHistory() {
+  const first = await api.get(`/matches/history?page=0&size=${HISTORY_PAGE_SIZE}`);
+  const pages = Math.min(first.totalPages, HISTORY_MAX_PAGES);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(pages - 1, 0) }, (_, index) =>
+      api.get(`/matches/history?page=${index + 1}&size=${HISTORY_PAGE_SIZE}`),
+    ),
+  );
+  return [first, ...rest].flatMap((page) => page.content);
+}
+
+const loadProfile = () => api.get('/me');
+const loadIncoming = () => api.get('/matches/incoming');
+const loadProgress = () => api.get('/me/collection/progress');
+const loadDecks = () => api.get('/me/decks');
+
 export default function Home() {
-  const navigate = useNavigate();
-  const [player, setPlayer] = useState(null);
-  const [decks, setDecks] = useState(null);
-  const [deckId, setDeckId] = useState('');
-  const [mode, setMode] = useState('ADVANCED');
-  const [daily, setDaily] = useState(null);
-  const [matches, setMatches] = useState([]);
-  const [requests, setRequests] = useState(0);
-  const [fighters, setFighters] = useState([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-
-  const loadDaily = useCallback(() => {
-    api
-      .get('/me/credits/daily')
-      .then(setDaily)
-      .catch(() => setDaily(null));
-  }, []);
-
-  useEffect(() => {
-    const loadPlayer = () =>
-      currentPlayer()
-        .then(setPlayer)
-        .catch(() => {});
-    loadPlayer();
-    loadDaily();
-    api
-      .get('/me/decks')
-      .then((list) => {
-        const sorted = newestFirst(list);
-        setDecks(sorted);
-        setDeckId(sorted[0] ? String(sorted[0].id) : '');
-      })
-      .catch(() => setDecks([]));
-    api
-      .get('/matches/history?size=3')
-      .then((page) => setMatches(page.content))
-      .catch(() => {});
-    api
-      .get('/me/collection?size=200')
-      .then((page) => setFighters(showcase(page.content)))
-      .catch(() => {});
-    api
-      .get('/me/friends/requests')
-      .then((data) => setRequests(data.incoming.length))
-      .catch(() => {});
-    return onCreditsChanged(loadPlayer);
-  }, [loadDaily]);
-
-  async function play(event) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const match = await api.post('/matches/quick', { deckId: Number(deckId), mode });
-      notifyCreditsChanged();
-      navigate(`/partita?match=${match.id}`);
-    } catch (failure) {
-      setError(quickMatchError(failure));
-      setBusy(false);
-    }
-  }
-
-  async function claimDaily() {
-    try {
-      await api.post('/me/credits/daily');
-      notifyCreditsChanged();
-      loadDaily();
-    } catch {
-      loadDaily();
-    }
-  }
+  const profile = useSection(loadProfile);
+  const history = useSection(loadHistory);
+  const incoming = useSection(loadIncoming);
+  const progress = useSection(loadProgress);
+  const decks = useSection(loadDecks);
 
   return (
     <div className="container player-home">
-      <header className="player-home__welcome">
+      <Hero nickname={profile?.data?.nickname} />
+      <MatchStats history={history} />
+
+      <div className="player-home-grid">
+        <RecentMatches history={history} />
+        <PendingChallenges incoming={incoming} />
+        <CollectionSummary progress={progress} />
+        <DecksSummary decks={decks} />
+      </div>
+
+      <TrophiesPreview />
+    </div>
+  );
+}
+
+function Hero({ nickname }) {
+  return (
+    <section className="player-home-hero" aria-labelledby="player-home-title">
+      <img className="player-home-hero__image" src="/images/home/hero.webp" alt="" />
+      <div className="player-home-hero__content">
         <p className="eyebrow">Area giocatore</p>
-        <h1 className="player-home__title">
-          {player ? `Ciao, ${player.nickname}.` : 'Bentornato.'}
-          <span className="player-home__title-accent">Pronto a combattere?</span>
+        <h1 id="player-home-title" className="player-home-hero__title">
+          {nickname ? `Bentornato, ${nickname}` : 'Bentornato'}
         </h1>
-        {player && (
-          <p className="player-home__balance">
-            <Icon name="credits" size={18} /> {credits.format(player.balance)} crediti
-          </p>
-        )}
-      </header>
-
-      <section className="player-home__play" aria-labelledby="play-title">
-        <img className="player-home__play-art" src="/images/home/sfida-i-giocatori.webp" alt="" />
-        <div>
-          <h2 id="play-title" className="player-home__play-title">
-            Gioca subito
-          </h2>
-          <p className="player-home__hint">
-            Il server sceglie un avversario a caso e la battaglia parte subito.
-          </p>
+        <p className="player-home-hero__lead">
+          Ecco il riassunto delle tue partite, della collezione e dei mazzi.
+        </p>
+        <div className="player-home-hero__actions">
+          <Link className="button button--lg" to="/partita">
+            <Icon name="play" size={16} />
+            Gioca
+          </Link>
+          <DailyBonus />
         </div>
+      </div>
+    </section>
+  );
+}
 
-        {decks === null ? (
-          <p className="player-home__hint">Caricamento dei mazzi…</p>
-        ) : decks.length === 0 ? (
-          <p className="player-home__hint">
-            Ti serve un mazzo per giocare. <Link to="/mazzi/nuovo">Crea il tuo primo mazzo</Link>
-          </p>
-        ) : (
-          <form className="player-home__form" onSubmit={play}>
-            <label className="player-home__field">
-              <span>Mazzo</span>
-              <select
-                value={deckId}
-                onChange={(event) => setDeckId(event.target.value)}
-                disabled={busy}
-              >
-                {decks.map((deck) => (
-                  <option key={deck.id} value={deck.id}>
-                    {deck.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <fieldset className="player-home__modes" disabled={busy}>
-              <legend>Modalità</legend>
-              {MODES.map((option) => (
-                <label key={option.value} className="player-home__mode">
-                  <input
-                    type="radio"
-                    name="mode"
-                    value={option.value}
-                    checked={mode === option.value}
-                    onChange={() => setMode(option.value)}
-                  />
-                  <span className="player-home__mode-name">{option.label}</span>
-                  <span className="player-home__mode-hint">{option.hint}</span>
-                </label>
-              ))}
-            </fieldset>
-            <button className="button button--lg player-home__start" type="submit" disabled={busy}>
-              <Icon name="play" size={16} />
-              {busy ? 'Ricerca avversario…' : 'Gioca'}
-            </button>
-            {error && (
-              <p className="player-home__error" role="alert">
-                {error}
-              </p>
-            )}
-          </form>
-        )}
-        <Link className="player-home__link" to="/sfide">
-          Oppure sfida un giocatore o un amico
+/** Bonus giornaliero: si ritira da qui come dal Negozio (POST /me/credits/daily). */
+function DailyBonus() {
+  const [daily, setDaily] = useState(null);
+  const [claiming, setClaiming] = useState(false);
+
+  useEffect(() => {
+    api.get('/me/credits/daily').then(setDaily, () => setDaily(null));
+  }, []);
+
+  async function claim() {
+    setClaiming(true);
+    try {
+      await api.post('/me/credits/daily');
+      notifyCreditsChanged();
+      setDaily(await api.get('/me/credits/daily'));
+    } catch {
+      // Se non riesce, il pulsante resta: si può riprovare
+    } finally {
+      setClaiming(false);
+    }
+  }
+
+  if (!daily) return null;
+
+  if (daily.claimableToday) {
+    return (
+      <button
+        className="button button--secondary button--lg"
+        type="button"
+        disabled={claiming}
+        onClick={claim}
+      >
+        <Icon name="credits" size={16} />
+        Ritira il bonus: +{daily.nextAmount} crediti
+      </button>
+    );
+  }
+
+  return (
+    <p className="player-home-hero__streak" aria-live="polite">
+      <Icon name="credits" size={16} />
+      Bonus di oggi ritirato · serie di {daily.streak} giorni
+    </p>
+  );
+}
+
+function MatchStats({ history }) {
+  const matches = history?.data ?? [];
+  const count = (result) => matches.filter((match) => match.result === result).length;
+  const wins = count('WIN');
+  const losses = count('LOSS');
+  const winRate = matches.length ? Math.round((wins / matches.length) * 100) : 0;
+  const value = (number) => (history?.data ? number : '–');
+
+  return (
+    <section className="player-home-stats" aria-label="Le tue partite in numeri">
+      <StatBox value={value(matches.length)} label="Partite giocate" />
+      <StatBox value={value(wins)} label="Vittorie" className="player-home-stat--win" />
+      <StatBox value={value(losses)} label="Sconfitte" className="player-home-stat--loss" />
+      <StatBox value={value(`${winRate}%`)} label="Vittorie sul totale" />
+    </section>
+  );
+}
+
+/** Riquadro di una sezione: titolo, link alla pagina completa, contenuto. */
+function Panel({ id, title, link, linkLabel, children }) {
+  return (
+    <section className="player-home-panel" aria-labelledby={id}>
+      <header className="player-home-panel__header">
+        <h2 id={id} className="player-home-panel__title">
+          {title}
+        </h2>
+        <Link className="player-home-panel__link" to={link}>
+          {linkLabel}
+          <Icon name="arrow-right" size={14} />
         </Link>
-      </section>
+      </header>
+      {children}
+    </section>
+  );
+}
 
-      <div className="player-home__grid">
-        <section className="player-home__card" aria-labelledby="daily-title">
-          <img className="player-home__card-art" src="/images/home/sblocca-trofei.webp" alt="" />
-          <h2 id="daily-title" className="player-home__card-title">
-            Bonus giornaliero
-          </h2>
-          {daily === null ? (
-            <p className="player-home__hint">Caricamento…</p>
-          ) : daily.claimableToday ? (
-            <>
-              <p>
-                Oggi ti aspettano <strong>{daily.nextAmount} crediti</strong>
-                {daily.streak > 0 && ` · serie di ${daily.streak} giorni`}
-              </p>
-              <button className="button" type="button" onClick={claimDaily}>
-                Ritira
-              </button>
-            </>
-          ) : (
-            <p>
-              Già ritirato · serie di {daily.streak} {daily.streak === 1 ? 'giorno' : 'giorni'}.
-              Torna domani per {daily.nextAmount} crediti.
+/** Caricamento, errore o elenco vuoto: il contenuto vero arriva solo con i dati. */
+function SectionBody({ state, isEmpty, empty, children }) {
+  if (state === null) return <p className="player-home-status">Caricamento…</p>;
+  if (state.error) {
+    return <p className="player-home-status">Impossibile caricare i dati. Riprova più tardi.</p>;
+  }
+  if (isEmpty(state.data)) return <div className="player-home-empty">{empty}</div>;
+  return children(state.data);
+}
+
+function RecentMatches({ history }) {
+  return (
+    <Panel id="recent-title" title="Ultime partite" link="/sfide" linkLabel="Tutte le sfide">
+      <SectionBody
+        state={history}
+        isEmpty={(matches) => matches.length === 0}
+        empty={
+          <>
+            Non hai ancora giocato nessuna partita. <Link to="/partita">Gioca la prima</Link>
+          </>
+        }
+      >
+        {(matches) => (
+          <ul className="player-home-list" role="list">
+            {matches.slice(0, RECENT_MATCHES).map((match) => {
+              const result = RESULTS[match.result] ?? { label: match.result, className: '' };
+              return (
+                <li key={match.matchId} className="player-home-row">
+                  <div>
+                    <p className="player-home-row__title">
+                      <Tag className={result.className}>{result.label}</Tag> contro @
+                      {match.opponentNickname}
+                    </p>
+                    <p className="player-home-row__meta">{formatDate(match.finishedAt)}</p>
+                  </div>
+                  <Link
+                    className="player-home-row__action"
+                    to={`/partita?match=${match.matchId}`}
+                    aria-label={`Rivedi la partita contro ${match.opponentNickname}`}
+                  >
+                    Rivedi
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </SectionBody>
+    </Panel>
+  );
+}
+
+function PendingChallenges({ incoming }) {
+  return (
+    <Panel id="pending-title" title="Sfide da accettare" link="/sfide" linkLabel="Vai alle sfide">
+      <SectionBody
+        state={incoming}
+        isEmpty={(matches) => matches.length === 0}
+        empty={
+          <>
+            Nessuna sfida in attesa. <Link to="/sfide">Sfida un giocatore</Link>
+          </>
+        }
+      >
+        {(matches) => (
+          <>
+            <p className="player-home-count">
+              {matches.length === 1
+                ? '1 giocatore ti ha sfidato'
+                : `${matches.length} giocatori ti hanno sfidato`}
             </p>
-          )}
-        </section>
+            <ul className="player-home-list" role="list">
+              {matches.slice(0, PENDING_CHALLENGES).map((match) => (
+                <li key={match.id} className="player-home-row">
+                  <div>
+                    <p className="player-home-row__title">@{match.challengerNickname}</p>
+                    <p className="player-home-row__meta">
+                      {formatDate(match.createdAt)} · Modalità {MODES[match.mode] ?? match.mode}
+                    </p>
+                  </div>
+                  <Link className="player-home-row__action" to="/sfide">
+                    Rispondi
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </SectionBody>
+    </Panel>
+  );
+}
 
-        <section className="player-home__card" aria-labelledby="recent-title">
-          <img
-            className="player-home__card-art"
-            src="/images/home/componi-il-tuo-mazzo.webp"
-            alt=""
-          />
-          <h2 id="recent-title" className="player-home__card-title">
-            Ultime partite
-          </h2>
-          {matches.length === 0 ? (
-            <p className="player-home__hint">Non hai ancora giocato: premi Gioca!</p>
-          ) : (
-            <ul className="player-home__matches" role="list">
-              {matches.map((match) => {
-                const result = RESULTS[match.result] ?? { label: match.result, tone: 'outline' };
+function CollectionSummary({ progress }) {
+  return (
+    <Panel
+      id="collection-title"
+      title="Collezione"
+      link="/collezione"
+      linkLabel="Apri la collezione"
+    >
+      <SectionBody state={progress} isEmpty={(list) => list.length === 0} empty="Nessun dato.">
+        {(list) => {
+          const owned = list.reduce((sum, item) => sum + item.owned, 0);
+          const total = list.reduce((sum, item) => sum + item.total, 0);
+          return (
+            <>
+              <p className="player-home-big">
+                {owned}
+                <span className="player-home-big__of"> / {total} carte diverse</span>
+              </p>
+              <ul className="player-home-meters" role="list" aria-label="Carte per fazione">
+                {list.map(({ faction, owned: factionOwned, total: factionTotal }) => (
+                  <li key={faction}>
+                    <MeterStat label={faction} value={factionOwned} max={factionTotal} />
+                  </li>
+                ))}
+              </ul>
+              {owned < total && (
+                <Link className="player-home-panel__cta" to="/negozio">
+                  Trova le carte che ti mancano nei pacchetti
+                  <Icon name="arrow-right" size={14} />
+                </Link>
+              )}
+            </>
+          );
+        }}
+      </SectionBody>
+    </Panel>
+  );
+}
+
+function DecksSummary({ decks }) {
+  return (
+    <Panel id="decks-title" title="I tuoi mazzi" link="/mazzi" linkLabel="Gestisci i mazzi">
+      <SectionBody
+        state={decks}
+        isEmpty={(list) => list.length === 0}
+        empty={
+          <>
+            Non hai ancora un mazzo: ti serve per giocare.{' '}
+            <Link to={`/mazzi/${NEW_DECK_ID}`}>Crea il primo mazzo</Link>
+          </>
+        }
+      >
+        {(list) => (
+          <>
+            <p className="player-home-count">
+              {list.length === 1 ? '1 mazzo' : `${list.length} mazzi`}
+            </p>
+            <ul className="player-home-list" role="list">
+              {list.slice(0, SHOWN_DECKS).map((deck) => {
+                const complete = deck.cardCount >= DECK_SIZE;
                 return (
-                  <li key={match.matchId}>
-                    <Tag tone={result.tone}>{result.label}</Tag>
-                    <span>contro @{match.opponentNickname}</span>
-                    <span className="player-home__date">
-                      {dateFormat.format(new Date(match.finishedAt))}
-                    </span>
-                    <Link to={`/partita?match=${match.matchId}`}>Rivedi</Link>
+                  <li key={deck.id} className="player-home-row">
+                    <div>
+                      <p className="player-home-row__title">{deck.name}</p>
+                      <p className="player-home-row__meta">
+                        {deck.cardCount} / {DECK_SIZE} carte
+                      </p>
+                    </div>
+                    <Tag tone={complete ? 'success' : 'outline'}>
+                      {complete ? 'Pronto' : 'Incompleto'}
+                    </Tag>
                   </li>
                 );
               })}
             </ul>
-          )}
-        </section>
+            <Link className="player-home-panel__cta" to={`/mazzi/${NEW_DECK_ID}`}>
+              Crea un nuovo mazzo
+              <Icon name="arrow-right" size={14} />
+            </Link>
+          </>
+        )}
+      </SectionBody>
+    </Panel>
+  );
+}
 
-        <section className="player-home__card" aria-labelledby="friends-title">
-          <img className="player-home__card-art" src="/images/home/scambia-carte.webp" alt="" />
-          <h2 id="friends-title" className="player-home__card-title">
-            Amici
-          </h2>
-          <p>
-            {requests > 0
-              ? `Hai ${requests} ${requests === 1 ? 'richiesta' : 'richieste'} di amicizia in attesa.`
-              : 'Nessuna nuova richiesta di amicizia.'}
-          </p>
-          <Link className="button button--secondary" to="/amici">
-            Vai agli amici
-          </Link>
-        </section>
+const categoryLabel = (id) => TROPHY_CATEGORIES.find((category) => category.id === id)?.label;
+
+/** Il backend non gestisce ancora i trofei: anteprima oscurata, tutti bloccati. */
+function TrophiesPreview() {
+  return (
+    <Placeholder
+      eyebrow="Trofei"
+      title="Trofei in arrivo"
+      description="Presto ogni partita, carta e mazzo ti farà avanzare nei trofei, con premi in crediti e oggetti esclusivi."
+    >
+      <div className="player-home-trophies">
+        {mockTrophies.slice(0, TROPHY_PREVIEW).map((trophy) => (
+          <TrophyCard
+            key={trophy.id}
+            status="locked"
+            category={`${TROPHY_TIERS[trophy.tier]} · ${categoryLabel(trophy.category)}`}
+            title={trophy.title}
+            description={trophy.description}
+          />
+        ))}
       </div>
-
-      {fighters.length > 0 && (
-        <section className="player-home__fighters" aria-labelledby="fighters-title">
-          <header className="player-home__fighters-header">
-            <p className="eyebrow">La tua collezione</p>
-            <h2 id="fighters-title" className="player-home__fighters-title">
-              I tuoi fighter migliori
-            </h2>
-          </header>
-          <ul className="player-home__fan" role="list">
-            {fighters.map((fighter, index) => (
-              <li key={fighter.number} style={{ '--offset': index - (fighters.length - 1) / 2 }}>
-                <FighterCard fighter={fighter} />
-              </li>
-            ))}
-          </ul>
-          <Link className="button button--secondary" to="/collezione">
-            Vai alla collezione
-            <Icon name="arrow-right" size={16} />
-          </Link>
-        </section>
-      )}
-    </div>
+    </Placeholder>
   );
 }

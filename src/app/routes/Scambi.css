@@ -176,22 +176,6 @@
   font-size: var(--font-size-xs);
 }
 
-/* Badge "× n" sull'angolo in basso a destra della carta (non copre numero e rarità) */
-.scambi-count-badge {
-  position: absolute;
-  right: calc(-1 * var(--space-2));
-  bottom: calc(-1 * var(--space-2));
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-accent-highlight);
-  background: var(--color-background-surface-sunken);
-  color: var(--color-accent-highlight);
-  font-family: var(--font-display);
-  font-size: var(--font-size-lg);
-  line-height: 1;
-  pointer-events: none;
-  box-shadow: var(--shadow-md);
-}
-
 /* ---------- Carte scelte (in grande) ---------- */
 .scambi-chosen {
   display: flex;
@@ -270,48 +254,7 @@
   border-color: var(--color-accent-primary);
 }
 
-/* Stepper − n + sotto la carta scelta */
-.scambi-stepper {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 2rem; /* uguale al testo del segnaposto: l'altezza del riquadro non cambia */
-}
-
-.scambi-stepper__button {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 1px solid var(--color-border-strong);
-  background: transparent;
-  color: var(--color-text-primary);
-  cursor: pointer;
-  transition:
-    background-color var(--transition),
-    border-color var(--transition);
-}
-
-.scambi-stepper__button:hover:not(:disabled) {
-  background: var(--color-background-placeholder);
-  border-color: var(--color-text-secondary);
-}
-
-.scambi-stepper__button:disabled {
-  color: var(--color-border-strong);
-  cursor: not-allowed;
-}
-
-.scambi-stepper__count {
-  font-family: var(--font-display);
-  font-size: var(--font-size-xl);
-  text-align: center;
-}
-
 .scambi-chosen__remove:focus-visible,
-.scambi-stepper__button:focus-visible,
 .scambi-pool__add:focus-visible {
   outline: 2px solid var(--color-accent-highlight);
   outline-offset: 2px;
@@ -403,16 +346,6 @@
   cursor: not-allowed;
 }
 
-.scambi-pool__caption {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
-.scambi-pool__item.is-chosen .scambi-pool__caption {
-  color: var(--color-accent-highlight);
-  font-weight: var(--font-weight-semibold);
-}
-
 /* ---------- Liste di scambi ---------- */
 .scambi-list {
   display: grid;
@@ -495,15 +428,6 @@
 .scambi-card__thumb {
   position: relative;
   width: 7rem;
-}
-
-/* Miniature (griglia e righe degli scambi): badge sull'illustrazione, dentro la carta */
-.scambi-card__thumb .scambi-count-badge,
-.scambi-pool__card .scambi-count-badge {
-  top: 34%;
-  right: var(--space-1);
-  bottom: auto;
-  font-size: var(--font-size-base);
 }
 
 .scambi-card__code {

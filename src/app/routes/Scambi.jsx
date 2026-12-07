@@ -14,7 +14,7 @@ import {
   offerableCards,
   proposeError,
   requestableCards,
-  setCardQuantity,
+  toggleCard,
   tradeRequestBody,
   validateTrade,
 } from './scambi/tradeCards.js';
@@ -167,8 +167,8 @@ export default function Scambi() {
           Proponi uno scambio
         </h2>
         <p className="scambi-hint">
-          Offri alcune tue carte in cambio di carte di un altro giocatore, anche in quantità
-          diverse. Lo scambio si conclude solo se il destinatario lo accetta.
+          Offri alcune tue carte in cambio di carte di un altro giocatore: ogni carta si scambia una
+          volta sola. Lo scambio si conclude solo se il destinatario lo accetta.
         </p>
         {!formReady ? (
           <p className="scambi-status">Caricamento delle carte…</p>
@@ -340,7 +340,7 @@ function TradeForm({
     } catch (error) {
       const { field, text } =
         error instanceof ApiError
-          ? proposeError(error.status, error.message, nickname)
+          ? proposeError(error.status, error.message, nickname, error.code)
           : proposeError(null, '', nickname);
       const serverErrors = { [field]: text };
       setErrors(serverErrors);
@@ -426,13 +426,13 @@ function TradeForm({
 /** Riga iniziale di un lato dello scambio, se il codice passato nell'URL è tra le opzioni. */
 function prefilledItems(options, code) {
   const card = code && options.find((option) => option.code === code);
-  return card ? [{ ...card, quantity: 1 }] : [];
+  return card ? [{ ...card }] : [];
 }
 
 /**
  * Scelta delle carte di un lato dello scambio, tutta visiva:
- * in alto le carte scelte in grande, con le copie da scambiare;
- * sotto la griglia delle carte disponibili: un tocco aggiunge una copia.
+ * in alto le carte scelte in grande, con il pulsante per toglierle;
+ * sotto la griglia delle carte disponibili: un tocco aggiunge la carta.
  */
 function CardPicker({
   ref,
@@ -453,11 +453,9 @@ function CardPicker({
     [options],
   );
 
-  const chosen = new Map(items.map((item) => [item.cardId, item.quantity]));
+  const chosen = new Set(items.map((item) => item.cardId));
   const visible = filterCards(options, query);
-  const totalCopies = items.reduce((sum, item) => sum + item.quantity, 0);
-  const change = (option, quantity) => onChange(setCardQuantity(items, option, quantity));
-  const isFull = (option, count) => option.max != null && count >= option.max;
+  const change = (option) => onChange(toggleCard(items, option));
 
   return (
     <fieldset
@@ -479,10 +477,10 @@ function CardPicker({
       {/* ---------- Carte scelte---------- */}
       <div className="scambi-chosen">
         <p className="scambi-chosen__label" aria-live="polite">
-          Carte scelte · {plural(totalCopies, 'copia', 'copie')}
+          Carte scelte · {plural(items.length, 'carta', 'carte')}
         </p>
         {items.length === 0 ? (
-          // Segnaposto grande quanto una carta scelta col suo stepper: l'altezza non cambia
+          // Segnaposto grande quanto una carta scelta: l'altezza non cambia
           <div className="scambi-chosen__item scambi-chosen__empty">
             <div className="scambi-chosen__placeholder" aria-hidden="true">
               <Icon name="plus" size={32} />
@@ -495,42 +493,13 @@ function CardPicker({
               <li key={item.cardId} className="scambi-chosen__item">
                 <div className="scambi-chosen__card">
                   <FighterCard fighter={fighters.get(item.cardId) ?? toFighter(item.card)} />
-                  <span className="scambi-count-badge" aria-hidden="true">
-                    × {item.quantity}
-                  </span>
                   <button
                     type="button"
                     className="scambi-chosen__remove"
-                    onClick={() => change(item, 0)}
+                    onClick={() => change(item)}
                     aria-label={`Togli ${item.name} dallo scambio`}
                   >
                     <Icon name="close" size={14} />
-                  </button>
-                </div>
-                <div className="scambi-stepper">
-                  <button
-                    type="button"
-                    className="scambi-stepper__button"
-                    onClick={() => change(item, item.quantity - 1)}
-                    aria-label={`Togli una copia di ${item.name}`}
-                  >
-                    <Icon name="minus" size={16} />
-                  </button>
-                  <span className="scambi-stepper__count">
-                    <span aria-hidden="true">{item.quantity}</span>
-                    <span className="visually-hidden">
-                      {plural(item.quantity, 'copia', 'copie')} di {item.name}
-                    </span>
-                  </span>
-                  <button
-                    type="button"
-                    className="scambi-stepper__button"
-                    onClick={() => change(item, item.quantity + 1)}
-                    disabled={isFull(item, item.quantity)}
-                    aria-label={`Aggiungi una copia di ${item.name}`}
-                    title={isFull(item, item.quantity) ? 'Non hai altre copie' : undefined}
-                  >
-                    <Icon name="plus" size={16} />
                   </button>
                 </div>
               </li>
@@ -556,39 +525,34 @@ function CardPicker({
             <ScrollArea label={`le carte (${title})`} className="scambi-pool__scroll">
               <ul className="scambi-pool__grid" role="list">
                 {visible.map((option) => {
-                  const count = chosen.get(option.cardId) ?? 0;
-                  const full = isFull(option, count);
-                  const classes = ['scambi-pool__item', count > 0 && 'is-chosen', full && 'is-full']
+                  const isChosen = chosen.has(option.cardId);
+                  const classes = [
+                    'scambi-pool__item',
+                    isChosen && 'is-chosen',
+                    isChosen && 'is-full',
+                  ]
                     .filter(Boolean)
                     .join(' ');
                   return (
                     <li key={option.cardId} className={classes}>
                       <div className="scambi-pool__card">
                         <FighterCard fighter={fighters.get(option.cardId)} />
-                        {count > 0 && (
-                          <span className="scambi-count-badge" aria-hidden="true">
-                            × {count}
-                          </span>
-                        )}
                         <button
                           type="button"
                           className="scambi-pool__add"
-                          onClick={() => change(option, count + 1)}
-                          disabled={full}
+                          onClick={() => change(option)}
+                          disabled={isChosen}
                           aria-label={
-                            full
-                              ? `${option.name}: tutte le copie sono già nello scambio`
-                              : `Aggiungi una copia di ${option.name}`
+                            isChosen
+                              ? `${option.name}: è già nello scambio`
+                              : `Aggiungi ${option.name} allo scambio`
                           }
                         >
-                          {!full && <Icon name="plus" size={28} className="scambi-pool__plus" />}
+                          {!isChosen && (
+                            <Icon name="plus" size={28} className="scambi-pool__plus" />
+                          )}
                         </button>
                       </div>
-                      {option.max != null && (
-                        <p className="scambi-pool__caption">
-                          {count > 0 ? `${count} di ${option.max}` : `Ne hai ${option.max}`}
-                        </p>
-                      )}
                     </li>
                   );
                 })}
@@ -636,17 +600,10 @@ function TradeCards({ label, cards, cardByCode }) {
               {catalogCard ? (
                 <div className="scambi-card__thumb">
                   <FighterCard fighter={toFighter(catalogCard)} />
-                  <span className="scambi-count-badge" aria-hidden="true">
-                    × {card.quantity}
-                  </span>
-                  <span className="visually-hidden">
-                    {plural(card.quantity, 'copia', 'copie')} di {card.name}
-                  </span>
                 </div>
               ) : (
                 <p className="scambi-card__text">
-                  × {card.quantity} {card.name}{' '}
-                  <span className="scambi-card__code">{card.code}</span>
+                  {card.name} <span className="scambi-card__code">{card.code}</span>
                 </p>
               )}
             </li>

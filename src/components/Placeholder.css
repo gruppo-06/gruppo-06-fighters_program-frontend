@@ -21,22 +21,19 @@
   text-transform: uppercase;
 }
 
-/* Bordo tratteggiato, angolo tagliato e sfondo a righe diagonali, tutto dai token */
+/*
+ * Sezione "In arrivo": pannello normale (come gli altri riquadri), etichetta con
+ * lucchetto e, sotto, l'anteprima oscurata con la scritta "In arrivo" al centro.
+ */
 .placeholder {
   --cut: var(--cut-lg);
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
+  gap: var(--space-6);
   padding: var(--space-6);
-  border: 2px dashed var(--color-border-strong);
-  background-color: var(--color-background-placeholder);
-  background-image: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-border-default) 70%, transparent) 0 2px,
-    transparent 2px 16px
-  );
+  border: 1px solid var(--color-border-default);
+  background: var(--color-background-surface);
   clip-path: polygon(
     0 0,
     100% 0,
@@ -46,18 +43,6 @@
   );
 }
 
-.placeholder__badge {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-accent-link);
-  border-radius: var(--radius-sm);
-  background: var(--color-background-surface-sunken);
-  color: var(--color-accent-link);
-  font-family: var(--font-display);
-  font-size: var(--font-size-xs);
-  letter-spacing: var(--letter-spacing-eyebrow);
-  text-transform: uppercase;
-}
-
 .placeholder__header {
   display: flex;
   flex-direction: column;
@@ -65,7 +50,24 @@
   gap: var(--space-2);
 }
 
+/* Etichetta "In arrivo": stesso colore della scritta sull'anteprima */
+.placeholder__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-accent-link);
+  background: color-mix(in srgb, var(--color-accent-link) 14%, transparent);
+  color: var(--color-accent-link);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
 .placeholder__title {
+  color: var(--color-text-primary);
   font-family: var(--font-display);
   font-size: var(--font-size-4xl);
   line-height: var(--line-height-display);
@@ -74,19 +76,90 @@
 
 .placeholder__description {
   max-width: 60ch;
-  color: var(--color-text-muted);
+  margin: 0;
+  color: var(--color-text-secondary);
   line-height: var(--line-height-body);
 }
 
-/* Il contenuto reale (es. elenco mazzi) sta su una superficie piena, leggibile sulle righe */
-.placeholder__content {
-  align-self: stretch;
-  padding: var(--space-4);
+/* ---------- Anteprima oscurata ---------- */
+.placeholder__preview {
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* non "hidden": creerebbe un contenitore di scorrimento e lo sticky sotto non funzionerebbe */
   border: 1px solid var(--color-border-default);
-  background: var(--color-background-surface);
+  background: var(--color-background-surface-sunken);
+}
+
+/* Dati di esempio: sfocati e spenti, si intuisce la forma ma non si leggono */
+.placeholder__content {
+  padding: var(--space-4);
+  filter: blur(3px) grayscale(0.6);
+  opacity: 0.45;
+  user-select: none;
+}
+
+.placeholder__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: color-mix(in srgb, var(--color-background-page) 35%, transparent);
+  container-type: size; /* per la regola @container qui sotto */
+}
+
+/*
+ * La scritta sta al centro dell'anteprima. Nelle anteprime lunghe (Pass, Skin)
+ * resta dentro lo schermo mentre si scorre (vedi @container qui sotto).
+ */
+.placeholder__notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 24rem;
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--color-accent-link);
+  background: color-mix(in srgb, var(--color-background-surface-sunken) 92%, transparent);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.45);
+  text-align: center;
+}
+
+/* Anteprima più alta di 60rem: sticky con top e bottom tiene la scritta visibile finché l'anteprima è sullo schermo */
+@container (min-height: 60rem) {
+  .placeholder__notice {
+    position: sticky;
+    top: 40vh;
+    bottom: 40vh;
+  }
+}
+
+.placeholder__notice-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-accent-link);
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.placeholder__notice-text {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
 }
 
 @media (min-width: 48rem) {
+  .placeholder {
+    padding: var(--space-8);
+  }
+
   .placeholder__title {
     font-size: var(--font-size-5xl);
   }

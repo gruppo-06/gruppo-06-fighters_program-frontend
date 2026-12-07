@@ -35,22 +35,35 @@
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
 
     <header class="site-header">
-      <div class="container site-header__inner">
+      <div class="site-header__inner">
         <a class="site-logo" href="/">
-          <img src="/images/logo.webp" alt="Fighters Program" width="144" height="48" />
+          <img src="/images/logo.webp" alt="Fighters Program – Home" width="144" height="48" />
         </a>
-
-        <nav class="site-nav" aria-label="Navigazione principale">
+        <button
+          class="site-nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          aria-label="Menu"
+        >
+          <span class="icon icon--menu" aria-hidden="true"></span>
+        </button>
+        <nav id="site-nav" class="site-nav" aria-label="Navigazione principale">
           <ul role="list">
-            <li><a href="/app/negozio">Negozio</a></li>
-            <li><a href="/app/collezione">Collezione</a></li>
-            <li><a href="/app/mazzi">Mazzi</a></li>
-            <li><a href="/app/scambi">Scambi</a></li>
-            <li><a href="/app/sfide">Sfide</a></li>
-            <li><a href="/app/trofei">Trofei</a></li>
-            <a class="button" href="/app/login">Gioca</a>
+            <li><a href="/">Home</a></li>
+            <li><a href="/gioco.html">Il gioco</a></li>
+            <li><a href="/pagine-statiche/regolamento.html">Regolamento</a></li>
+            <li><a href="/fazioni.html">Fazioni</a></li>
+            <li><a href="/catalogo.html">Catalogo</a></li>
+            <li><a href="/news.html">News</a></li>
+            <li><a href="/pagine-statiche/faq.html">FAQ</a></li>
           </ul>
         </nav>
+        <div class="site-header__actions">
+          <!-- Chi ha già fatto l'accesso vede Gioca, crediti e nickname (src/pages/site-nav.js) -->
+          <a class="button button--secondary" href="/app/accesso" data-guest-link>Accedi</a>
+          <a class="button" href="/app/accesso?modo=registrazione" data-guest-link>Registrati</a>
+        </div>
       </div>
     </header>
 
@@ -373,16 +386,46 @@
 
     <footer class="site-footer">
       <div class="container">
-        <ul role="list">
-          <li><a href="./chi-siamo.html">Chi siamo</a></li>
-          <li><a href="./regolamento.html">Regolamento</a></li>
-          <li><a href="./faq.html">FAQ</a></li>
-          <li><a href="./glossario.html">Glossario</a></li>
-          <li><a href="./contatti.html">Contatti</a></li>
-          <li><a href="./privacy.html" aria-current="page">Privacy</a></li>
-        </ul>
-        <p>&copy; 2026 Fighters Program</p>
+        <div class="site-footer__main">
+          <div class="site-footer__brand">
+            <a class="site-footer__logo" href="/">
+              <img src="/images/logo.webp" alt="Fighters Program – Home" width="180" height="60" />
+            </a>
+            <p class="site-footer__tagline">
+              Il gioco di carte collezionabili 100% digitale: apri pacchetti, costruisci il mazzo e
+              sfida giocatori da tutta Italia.
+            </p>
+          </div>
+          <nav
+            class="site-footer__group site-footer__group--esplora"
+            aria-labelledby="footer-esplora"
+          >
+            <p id="footer-esplora" class="site-footer__title">Esplora</p>
+            <ul role="list">
+              <li><a href="/">Home</a></li>
+              <li><a href="/gioco.html">Il gioco</a></li>
+              <li><a href="/pagine-statiche/regolamento.html">Regolamento</a></li>
+              <li><a href="/fazioni.html">Fazioni</a></li>
+              <li><a href="/catalogo.html">Catalogo</a></li>
+              <li><a href="/news.html">News</a></li>
+              <li><a href="/pagine-statiche/faq.html">FAQ</a></li>
+            </ul>
+          </nav>
+          <nav class="site-footer__group" aria-labelledby="footer-info">
+            <p id="footer-info" class="site-footer__title">Informazioni</p>
+            <ul role="list">
+              <li><a href="/pagine-statiche/glossario.html">Glossario</a></li>
+              <li><a href="/pagine-statiche/chi-siamo.html">Chi siamo</a></li>
+              <li><a href="/pagine-statiche/contatti.html">Contatti</a></li>
+              <li><a href="/pagine-statiche/privacy.html" aria-current="page">Privacy</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="site-footer__bottom">
+          <p>&copy; 2026 Fighters Program</p>
+        </div>
       </div>
     </footer>
+    <script type="module" src="/src/pages/site-nav.js"></script>
   </body>
 </html>

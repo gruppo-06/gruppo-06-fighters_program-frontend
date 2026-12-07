@@ -214,7 +214,7 @@ function DeckList({
         {title}
       </h3>
       <ul className="deck-list" role="list">
-        {entries.map(({ card, count }) => {
+        {entries.map(({ card }) => {
           const blockReason = getBlockReason(card);
           const meta = [card.region, card.role, isLegendary(card) && 'abilità unica']
             .filter(Boolean)
@@ -241,22 +241,16 @@ function DeckList({
                   type="button"
                   className="deck-stepper__button"
                   onClick={() => onRemove(card)}
-                  aria-label={`Togli una copia di ${card.name}`}
+                  aria-label={`Togli ${card.name} dal mazzo`}
                 >
                   <Icon name="minus" size={16} />
                 </button>
-                <span className="deck-stepper__count">
-                  <span aria-hidden="true">×{count}</span>
-                  <span className="visually-hidden">
-                    {count} {count === 1 ? 'copia' : 'copie'}
-                  </span>
-                </span>
                 <button
                   type="button"
                   className="deck-stepper__button"
                   onClick={() => onAdd(card)}
                   disabled={blockReason !== null}
-                  aria-label={`Aggiungi una copia di ${card.name}`}
+                  aria-label={`Aggiungi ${card.name} al mazzo`}
                   title={blockReason ?? undefined}
                 >
                   <Icon name="plus" size={16} />

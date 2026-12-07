@@ -121,7 +121,7 @@ function CardDetailContent({ card, onClose, onAddToDeck, onProposeTrade }) {
 
           <p className="card-detail__owned">
             {card.owned
-              ? `Possiedi ${card.copies} ${card.copies === 1 ? 'copia' : 'copie'}`
+              ? 'Questa carta è nella tua collezione'
               : 'Non possiedi ancora questa carta'}
           </p>
 

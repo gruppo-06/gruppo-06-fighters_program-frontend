@@ -1,176 +1,55 @@
 <!doctype html>
 <html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>News – Fighters Program</title>
+    <meta
+      name="description"
+      content="Novità, aggiornamenti, nuove espansioni ed eventi di Fighters Program."
+    />
+    <link rel="canonical" href="https://www.example.com/news.html" />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>News – Fighters Program</title>
-  <meta name="description" content="Novità, aggiornamenti, nuove espansioni ed eventi di Fighters Program." />
-  <link rel="canonical" href="https://www.example.com/news.html" />
+    <!-- Open Graph (TODO: sostituire example.com con il dominio reale) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Fighters Program" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:title" content="News – Fighters Program" />
+    <meta
+      property="og:description"
+      content="Novità, aggiornamenti, nuove espansioni ed eventi di Fighters Program."
+    />
+    <meta property="og:url" content="https://www.example.com/news.html" />
+    <meta property="og:image" content="https://www.example.com/images/og-default.png" />
 
-  <!-- Open Graph (TODO: sostituire example.com con il dominio reale) -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Fighters Program" />
-  <meta property="og:locale" content="it_IT" />
-  <meta property="og:title" content="News – Fighters Program" />
-  <meta property="og:description" content="Novità, aggiornamenti, nuove espansioni ed eventi di Fighters Program." />
-  <meta property="og:url" content="https://www.example.com/news.html" />
-  <meta property="og:image" content="https://www.example.com/images/og-default.png" />
+    <link rel="icon" type="image/jpeg" href="/images/favicon.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600&family=Teko:wght@600&display=swap"
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
 
-  <link rel="icon" type="image/jpeg" href="/images/favicon.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600&family=Teko:wght@600&display=swap" />
-  <link rel="stylesheet" href="/src/styles/main.css" />
-</head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
 
-<body>
-  <a class="skip-link" href="#contenuto">Vai al contenuto</a>
-
-  <header class="site-header">
-    <div class="site-header__inner">
-      <a class="site-logo" href="/">
-        <img src="/images/logo.webp" alt="Fighters Program – Home" width="144" height="48" />
-      </a>
-      <button class="site-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
-        <span class="icon icon--menu" aria-hidden="true"></span>
-      </button>
-      <nav id="site-nav" class="site-nav" aria-label="Navigazione principale">
-        <ul role="list">
-          <li><a href="/">Home</a></li>
-          <li><a href="/gioco.html">Il gioco</a></li>
-          <li><a href="/pagine-statiche/regolamento.html">Regolamento</a></li>
-          <li><a href="/fazioni.html">Fazioni</a></li>
-          <li><a href="/catalogo.html">Catalogo</a></li>
-          <li><a href="/news.html" aria-current="page">News</a></li>
-          <li><a href="/pagine-statiche/faq.html">FAQ</a></li>
-        </ul>
-      </nav>
-      <div class="site-header__actions">
-        <!-- Chi ha già fatto l'accesso vede Gioca, crediti e nickname (src/pages/site-nav.js) -->
-        <a class="button button--secondary" href="/app/accesso" data-guest-link>Accedi</a>
-        <a class="button" href="/app/accesso?modo=registrazione" data-guest-link>Registrati</a>
-      </div>
-    </div>
-  </header>
-
-  <main id="contenuto" class="container">
-    <header class="page-intro">
-      <h1>News</h1>
-      <p>Aggiornamenti, approfondimenti sul gioco ed eventi, dal più recente.</p>
-    </header>
-
-    <h2 class="visually-hidden">Articoli</h2>
-    <!-- Ordine: dal più recente al più datato -->
-    <ul class="news-grid" role="list">
-      <li>
-        <article class="news-card">
-          <div class="news-card__media news-card__media--notice" aria-hidden="true">
-            <span class="icon icon--alert"></span>
-            <span class="news-status">Manutenzione programmata</span>
-          </div>
-          <div class="news-card__body">
-            <p class="news-meta">
-              <span class="news-tag">Comunicazioni di servizio</span>
-              <time datetime="2026-12-05">5 dicembre 2026</time>
-            </p>
-            <h3 class="news-card__title">
-              <a href="/news/manutenzione-programmata.html">Manutenzione programmata della piattaforma Fighters
-                Program</a>
-            </h3>
-            <p class="news-card__excerpt">
-              Sfide online ed editor dei mazzi temporaneamente sospesi durante l'intervento: cosa
-              succede e cosa devi fare.
-            </p>
-            <span class="news-card__more" aria-hidden="true">Leggi l'avviso <span
-                class="icon icon--arrow-right"></span></span>
-          </div>
-        </article>
-      </li>
-      <li>
-        <article class="news-card">
-          <div class="news-card__media">
-            <img src="/images/home/componi-il-tuo-mazzo.webp" alt="" width="1672" height="941" loading="lazy" />
-          </div>
-          <div class="news-card__body">
-            <p class="news-meta">
-              <span class="news-tag">Gameplay</span>
-              <time datetime="2026-11-26">26 novembre 2026</time>
-            </p>
-            <h3 class="news-card__title">
-              <a href="/news/deckbuilding-mazzo-equilibrato.html">Deckbuilding nei TCG: come costruire un mazzo
-                equilibrato</a>
-            </h3>
-            <p class="news-card__excerpt">
-              Quattro mosse per preparare la tua strategia, mettere alla prova le tue carte e
-              affrontare la prossima sfida.
-            </p>
-            <span class="news-card__more" aria-hidden="true">Leggi l'articolo <span
-                class="icon icon--arrow-right"></span></span>
-          </div>
-        </article>
-      </li>
-      <li>
-        <article class="news-card">
-          <div class="news-card__media">
-            <img src="/images/home/hero.webp" alt="" width="1774" height="887" loading="lazy" />
-          </div>
-          <div class="news-card__body">
-            <p class="news-meta">
-              <span class="news-tag">Lore</span>
-              <time datetime="2026-11-12">12 novembre 2026</time>
-            </p>
-            <h3 class="news-card__title">
-              <a href="/news/cinque-confederazioni.html">Fighters Program: cinque Confederazioni, un solo torneo</a>
-            </h3>
-            <p class="news-card__excerpt">
-              Cinque potenze rivali. Discipline di combattimento diverse. Un'arena in cui
-              dimostrare il proprio valore.
-            </p>
-            <span class="news-card__more" aria-hidden="true">Leggi l'articolo <span
-                class="icon icon--arrow-right"></span></span>
-          </div>
-        </article>
-      </li>
-      <li>
-        <article class="news-card">
-          <div class="news-card__media">
-            <img src="/images/home/sfida-i-giocatori.webp" alt="" width="1671" height="941" loading="lazy" />
-          </div>
-          <div class="news-card__body">
-            <p class="news-meta">
-              <span class="news-tag">Community</span>
-              <time datetime="2026-10-15">15 ottobre 2026</time>
-            </p>
-            <h3 class="news-card__title">
-              <a href="/news/lucca-comics-and-games.html">Fighters Program arriva a Lucca Comics &amp; Games!</a>
-            </h3>
-            <p class="news-card__excerpt">
-              È il momento di uscire dagli spogliatoi. La prima sfida ti aspetta a Lucca.
-            </p>
-            <span class="news-card__more" aria-hidden="true">Leggi l'articolo <span
-                class="icon icon--arrow-right"></span></span>
-          </div>
-        </article>
-      </li>
-    </ul>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="site-footer__main">
-        <div class="site-footer__brand">
-          <a class="site-footer__logo" href="/">
-            <img src="/images/logo.webp" alt="Fighters Program – Home" width="180" height="60" />
-          </a>
-          <p class="site-footer__tagline">
-            Il gioco di carte collezionabili 100% digitale: apri pacchetti, costruisci il mazzo e
-            sfida giocatori da tutta Italia.
-          </p>
-        </div>
-        <nav class="site-footer__group site-footer__group--esplora" aria-labelledby="footer-esplora">
-          <p id="footer-esplora" class="site-footer__title">Esplora</p>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="site-logo" href="/">
+          <img src="/images/logo.webp" alt="Fighters Program – Home" width="144" height="48" />
+        </a>
+        <button
+          class="site-nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          aria-label="Menu"
+        >
+          <span class="icon icon--menu" aria-hidden="true"></span>
+        </button>
+        <nav id="site-nav" class="site-nav" aria-label="Navigazione principale">
           <ul role="list">
             <li><a href="/">Home</a></li>
             <li><a href="/gioco.html">Il gioco</a></li>
@@ -181,22 +60,180 @@
             <li><a href="/pagine-statiche/faq.html">FAQ</a></li>
           </ul>
         </nav>
-        <nav class="site-footer__group" aria-labelledby="footer-info">
-          <p id="footer-info" class="site-footer__title">Informazioni</p>
-          <ul role="list">
-            <li><a href="/pagine-statiche/glossario.html">Glossario</a></li>
-            <li><a href="/pagine-statiche/chi-siamo.html">Chi siamo</a></li>
-            <li><a href="/pagine-statiche/contatti.html">Contatti</a></li>
-            <li><a href="/pagine-statiche/privacy.html">Privacy</a></li>
-          </ul>
-        </nav>
+        <div class="site-header__actions">
+          <!-- Chi ha già fatto l'accesso vede Gioca, crediti e nickname (src/pages/site-nav.js) -->
+          <a class="button button--secondary" href="/app/accesso" data-guest-link>Accedi</a>
+          <a class="button" href="/app/accesso?modo=registrazione" data-guest-link>Registrati</a>
+        </div>
       </div>
-      <div class="site-footer__bottom">
-        <p>&copy; 2026 Fighters Program</p>
-      </div>
-    </div>
-  </footer>
-  <script type="module" src="/src/pages/site-nav.js"></script>
-</body>
+    </header>
 
+    <main id="contenuto" class="container">
+      <header class="page-intro">
+        <h1>News</h1>
+        <p>Aggiornamenti, approfondimenti sul gioco ed eventi, dal più recente.</p>
+      </header>
+
+      <h2 class="visually-hidden">Articoli</h2>
+      <!-- Ordine: dal più recente al più datato -->
+      <ul class="news-grid" role="list">
+        <li>
+          <article class="news-card">
+            <div class="news-card__media news-card__media--notice" aria-hidden="true">
+              <span class="icon icon--alert"></span>
+              <span class="news-status">Manutenzione programmata</span>
+            </div>
+            <div class="news-card__body">
+              <p class="news-meta">
+                <span class="news-tag">Comunicazioni di servizio</span>
+                <time datetime="2026-12-05">5 dicembre 2026</time>
+              </p>
+              <h3 class="news-card__title">
+                <a href="/news/manutenzione-programmata.html"
+                  >Manutenzione programmata della piattaforma Fighters Program</a
+                >
+              </h3>
+              <p class="news-card__excerpt">
+                Sfide online ed editor dei mazzi temporaneamente sospesi durante l'intervento: cosa
+                succede e cosa devi fare.
+              </p>
+              <span class="news-card__more" aria-hidden="true"
+                >Leggi l'avviso <span class="icon icon--arrow-right"></span
+              ></span>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="news-card">
+            <div class="news-card__media">
+              <img
+                src="/images/home/componi-il-tuo-mazzo.webp"
+                alt=""
+                width="1672"
+                height="941"
+                loading="lazy"
+              />
+            </div>
+            <div class="news-card__body">
+              <p class="news-meta">
+                <span class="news-tag">Gameplay</span>
+                <time datetime="2026-11-26">26 novembre 2026</time>
+              </p>
+              <h3 class="news-card__title">
+                <a href="/news/deckbuilding-mazzo-equilibrato.html"
+                  >Deckbuilding nei TCG: come costruire un mazzo equilibrato</a
+                >
+              </h3>
+              <p class="news-card__excerpt">
+                Quattro mosse per preparare la tua strategia, mettere alla prova le tue carte e
+                affrontare la prossima sfida.
+              </p>
+              <span class="news-card__more" aria-hidden="true"
+                >Leggi l'articolo <span class="icon icon--arrow-right"></span
+              ></span>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="news-card">
+            <div class="news-card__media">
+              <img src="/images/home/hero.webp" alt="" width="1774" height="887" loading="lazy" />
+            </div>
+            <div class="news-card__body">
+              <p class="news-meta">
+                <span class="news-tag">Lore</span>
+                <time datetime="2026-11-12">12 novembre 2026</time>
+              </p>
+              <h3 class="news-card__title">
+                <a href="/news/cinque-confederazioni.html"
+                  >Fighters Program: cinque Confederazioni, un solo torneo</a
+                >
+              </h3>
+              <p class="news-card__excerpt">
+                Cinque potenze rivali. Discipline di combattimento diverse. Un'arena in cui
+                dimostrare il proprio valore.
+              </p>
+              <span class="news-card__more" aria-hidden="true"
+                >Leggi l'articolo <span class="icon icon--arrow-right"></span
+              ></span>
+            </div>
+          </article>
+        </li>
+        <li>
+          <article class="news-card">
+            <div class="news-card__media">
+              <img
+                src="/images/home/sfida-i-giocatori.webp"
+                alt=""
+                width="1671"
+                height="941"
+                loading="lazy"
+              />
+            </div>
+            <div class="news-card__body">
+              <p class="news-meta">
+                <span class="news-tag">Community</span>
+                <time datetime="2026-10-15">15 ottobre 2026</time>
+              </p>
+              <h3 class="news-card__title">
+                <a href="/news/lucca-comics-and-games.html"
+                  >Fighters Program arriva a Lucca Comics &amp; Games!</a
+                >
+              </h3>
+              <p class="news-card__excerpt">
+                È il momento di uscire dagli spogliatoi. La prima sfida ti aspetta a Lucca.
+              </p>
+              <span class="news-card__more" aria-hidden="true"
+                >Leggi l'articolo <span class="icon icon--arrow-right"></span
+              ></span>
+            </div>
+          </article>
+        </li>
+      </ul>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__main">
+          <div class="site-footer__brand">
+            <a class="site-footer__logo" href="/">
+              <img src="/images/logo.webp" alt="Fighters Program – Home" width="180" height="60" />
+            </a>
+            <p class="site-footer__tagline">
+              Il gioco di carte collezionabili 100% digitale: apri pacchetti, costruisci il mazzo e
+              sfida giocatori da tutta Italia.
+            </p>
+          </div>
+          <nav
+            class="site-footer__group site-footer__group--esplora"
+            aria-labelledby="footer-esplora"
+          >
+            <p id="footer-esplora" class="site-footer__title">Esplora</p>
+            <ul role="list">
+              <li><a href="/">Home</a></li>
+              <li><a href="/gioco.html">Il gioco</a></li>
+              <li><a href="/pagine-statiche/regolamento.html">Regolamento</a></li>
+              <li><a href="/fazioni.html">Fazioni</a></li>
+              <li><a href="/catalogo.html">Catalogo</a></li>
+              <li><a href="/news.html" aria-current="page">News</a></li>
+              <li><a href="/pagine-statiche/faq.html">FAQ</a></li>
+            </ul>
+          </nav>
+          <nav class="site-footer__group" aria-labelledby="footer-info">
+            <p id="footer-info" class="site-footer__title">Informazioni</p>
+            <ul role="list">
+              <li><a href="/pagine-statiche/glossario.html">Glossario</a></li>
+              <li><a href="/pagine-statiche/chi-siamo.html">Chi siamo</a></li>
+              <li><a href="/pagine-statiche/contatti.html">Contatti</a></li>
+              <li><a href="/pagine-statiche/privacy.html">Privacy</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="site-footer__bottom">
+          <p>&copy; 2026 Fighters Program</p>
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="/src/pages/site-nav.js"></script>
+  </body>
 </html>

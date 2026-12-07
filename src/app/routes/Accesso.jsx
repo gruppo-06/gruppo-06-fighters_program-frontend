@@ -37,7 +37,7 @@ export default function Accesso() {
       } else {
         await register(form.nickname, form.email, form.password);
       }
-      navigate(location.state?.from ?? '/collezione', { replace: true });
+      navigate(location.state?.from ?? '/', { replace: true });
     } catch (failure) {
       setError(messageOf(failure, mode));
     } finally {

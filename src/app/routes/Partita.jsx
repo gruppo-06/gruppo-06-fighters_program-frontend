@@ -37,10 +37,14 @@ export default function Partita() {
       api.get(`/matches/${encodeURIComponent(matchId)}`),
       currentPlayer(),
       api.get('/subcards').catch(() => []),
+      api
+        .get('/cards?size=200')
+        .then((page) => page.content)
+        .catch(() => []),
     ])
-      .then(([replay, player, subcards]) => {
+      .then(([replay, player, subcards, cards]) => {
         if (!active) return;
-        const match = toBattle(replay, player.nickname, subcards);
+        const match = toBattle(replay, player.nickname, subcards, cards);
         setPhase('matchmaking');
         setReplayKey((key) => key + 1);
         setLoaded({ matchId, match, error: null });

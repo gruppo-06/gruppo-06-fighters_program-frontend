@@ -1,0 +1,297 @@
+.player-home {
+  display: grid;
+  gap: var(--space-8);
+  padding-block: var(--space-10);
+}
+
+.player-home__welcome {
+  padding-top: var(--space-10);
+}
+
+.player-home__title {
+  display: grid;
+  margin-block: var(--space-2) var(--space-4);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.player-home__title-accent {
+  color: var(--color-accent-highlight);
+}
+
+.player-home__balance {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ---------- Gioca subito ---------- */
+.player-home__play {
+  --cut: var(--cut-lg);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-8);
+  border: 1px solid var(--color-accent-primary);
+  background:
+    radial-gradient(circle at 100% 0%, var(--color-accent-primary-dark), transparent 55%),
+    var(--color-background-surface-sunken);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%
+  );
+}
+
+.player-home__play-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  opacity: 0.55;
+  mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 40%) 35%, #000 75%);
+}
+
+.player-home__play-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-5xl);
+  line-height: var(--line-height-display);
+  text-transform: uppercase;
+}
+
+.player-home__hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.player-home__form {
+  display: grid;
+  gap: var(--space-4);
+  align-items: end;
+}
+
+@media (min-width: 56rem) {
+  .player-home__form {
+    grid-template-columns: minmax(12rem, 1fr) 2fr auto;
+  }
+}
+
+.player-home__field {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.player-home__field select {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-base);
+}
+
+.player-home__modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-background-surface);
+}
+
+.player-home__modes legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.player-home__mode {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.player-home__mode input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.player-home__mode:has(input:checked) {
+  border-color: var(--color-accent-primary);
+  background: var(--color-background-surface-sunken);
+  color: var(--color-text-primary);
+}
+
+.player-home__mode:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent-highlight);
+  outline-offset: 1px;
+}
+
+.player-home__mode-name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.player-home__mode-hint {
+  font-size: var(--font-size-sm);
+}
+
+.player-home__start {
+  justify-content: center;
+  min-width: 12rem;
+}
+
+.player-home__start:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.player-home__error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-accent-highlight);
+}
+
+.player-home__link {
+  justify-self: start;
+  color: var(--color-accent-link);
+}
+
+/* ---------- Riquadri ---------- */
+.player-home__grid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+@media (min-width: 56rem) {
+  .player-home__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.player-home__card {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-3);
+  overflow: hidden;
+  padding: 0 var(--space-6) var(--space-6);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-background-surface);
+}
+
+.player-home__card p {
+  margin: 0;
+}
+
+.player-home__card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-3xl);
+  line-height: var(--line-height-tight);
+  text-transform: uppercase;
+}
+
+.player-home__matches {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.player-home__matches li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.player-home__date {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.player-home__card-art {
+  justify-self: stretch;
+  width: calc(100% + 2 * var(--space-6));
+  max-width: none;
+  height: 9rem;
+  margin: 0 calc(-1 * var(--space-6)) var(--space-2);
+  object-fit: cover;
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
+/* ---------- I tuoi fighter: ventaglio di carte come nella home pubblica ---------- */
+.player-home__fighters {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+  padding-block: var(--space-6) var(--space-10);
+}
+
+.player-home__fighters-header {
+  text-align: center;
+}
+
+.player-home__fighters-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-5xl);
+  line-height: var(--line-height-display);
+  text-transform: uppercase;
+}
+
+.player-home__fan {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  padding: var(--space-6) 0;
+  list-style: none;
+}
+
+.player-home__fan li {
+  flex: 0 1 11rem;
+  margin-inline: -0.75rem;
+  rotate: calc(var(--offset) * 4deg);
+  translate: 0 calc(var(--offset) * var(--offset) * 0.35rem);
+  transition:
+    translate 0.2s ease,
+    rotate 0.2s ease;
+}
+
+.player-home__fan li:hover {
+  z-index: 1;
+  rotate: 0deg;
+  translate: 0 -1rem;
+}
+
+/* I riquadri sono affiancati: niente spazio extra tra sezioni consecutive */
+.player-home__grid > section + section {
+  margin-top: 0;
+}

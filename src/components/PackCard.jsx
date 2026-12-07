@@ -35,6 +35,8 @@ export function PackContents({ contents = [], className = '' }) {
 /**
  * Card di un pacchetto del negozio (Figma: PackCard).
  * Senza `image` mostra il segnaposto "Artwork pacchetto".
+ * Con `comingSoon` è un'anteprima: badge "In arrivo" e pulsante disattivato.
+ * Con `priceNote` al posto del prezzo (es. pacchetti che non si comprano) mostra quel testo.
  */
 export default function PackCard({
   name,
@@ -45,9 +47,12 @@ export default function PackCard({
   image,
   onBuy,
   buying = false,
+  comingSoon = false,
+  priceNote,
 }) {
   return (
-    <article className="pack-card">
+    <article className={`pack-card${comingSoon ? ' pack-card--coming-soon' : ''}`}>
+      {comingSoon && <span className="pack-card__badge">In arrivo</span>}
       {image ? (
         <img className="pack-card__image" src={image} alt="" />
       ) : (
@@ -68,15 +73,19 @@ export default function PackCard({
           </div>
         )}
         <div className="pack-card__footer">
-          <Price amount={price} />
+          {priceNote ? (
+            <p className="pack-card__price-note">{priceNote}</p>
+          ) : (
+            <Price amount={price} />
+          )}
           <button
             type="button"
             className="button"
             onClick={onBuy}
-            disabled={buying}
-            aria-label={`Apri ${name}`}
+            disabled={buying || comingSoon}
+            aria-label={comingSoon ? `${name}: in arrivo` : `Apri ${name}`}
           >
-            {buying ? 'Apertura…' : 'Apri'}
+            {comingSoon ? 'In arrivo' : buying ? 'Apertura…' : 'Apri'}
           </button>
         </div>
       </div>

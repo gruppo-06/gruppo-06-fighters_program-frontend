@@ -230,3 +230,18 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+.shop-note {
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 64rem) {
+  .shop-catalog__grid--wide {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .shop-catalog__grid--wide .pack-card__image {
+    height: 15rem;
+  }
+}

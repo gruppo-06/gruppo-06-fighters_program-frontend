@@ -11,12 +11,19 @@
   aspect-ratio: 250 / 340;
   overflow: hidden;
   background: var(--color-background-surface);
-  border: 1.5px solid var(--card-border);
+  border: max(2px, 1.4cqi) solid var(--card-border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--card-border) 35%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--card-border) 22%, transparent),
+    var(--shadow-md);
 }
 
 /* ---------- Varianti di rarità ---------- */
+.fighter-card--comune {
+  --card-border: var(--color-rarity-comune);
+}
+
 .fighter-card--rara {
   --card-border: var(--color-rarity-rara);
 }
@@ -27,8 +34,10 @@
 
 .fighter-card--leggendaria {
   --card-border: var(--color-rarity-leggendaria);
-  border-width: 2px;
-  box-shadow: 0 0 28px color-mix(in srgb, var(--color-rarity-leggendaria) 45%, transparent);
+  border-width: max(3px, 1.8cqi);
+  box-shadow:
+    inset 0 0 18px color-mix(in srgb, var(--color-rarity-leggendaria) 30%, transparent),
+    0 0 28px color-mix(in srgb, var(--color-rarity-leggendaria) 45%, transparent);
 }
 
 /* Carta Effetto: niente statistiche, altezza in base al testo */
@@ -207,4 +216,179 @@
   color: var(--color-text-secondary);
   font-size: max(9px, 5.56cqi);
   line-height: 1.45;
+}
+
+/* ---------- Carta con cornice ufficiale (rarità) ----------
+ * Proporzioni e posizioni misurate sulla cornice di 412×669 px (public/images/cards/cornici/layout-*.webp).
+ * Ogni elemento è posizionato in percentuale, quindi la carta scala con la larghezza del contenitore.
+ */
+.fighter-card--framed {
+  position: relative;
+  aspect-ratio: 412 / 669;
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 45%));
+}
+
+.fighter-card--framed.fighter-card--leggendaria {
+  border: 0;
+  box-shadow: none;
+  filter: drop-shadow(
+    0 0 14px color-mix(in srgb, var(--color-rarity-leggendaria) 60%, transparent)
+  );
+}
+
+.fighter-card__window,
+.fighter-card__frame,
+.fighter-card__emblem,
+.fighter-card__class,
+.fighter-card__title,
+.fighter-card__value,
+.fighter-card__footer {
+  position: absolute;
+}
+
+.fighter-card__window {
+  top: 13.5%;
+  left: 6%;
+  width: 88%;
+  height: 55%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-background-placeholder);
+}
+
+.fighter-card__window img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.fighter-card__frame {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fighter-card__emblem {
+  top: 3%;
+  left: 4%;
+  width: 22.5%;
+  height: 14%;
+  object-fit: contain;
+}
+
+.fighter-card__class {
+  top: 5.2%;
+  left: 73.5%;
+  width: 19%;
+  height: 9.5%;
+  object-fit: contain;
+}
+
+.fighter-card__title {
+  top: 6.2%;
+  left: 29%;
+  width: 43%;
+  height: 5.6%;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  overflow: hidden;
+  color: #3a2a1a;
+  font-family: var(--font-display);
+  font-size: 7.2cqi;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fighter-card__values {
+  margin: 0;
+}
+
+.fighter-card__value {
+  display: grid;
+  place-items: center;
+  height: 6%;
+}
+
+.fighter-card__value dd {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 8.6cqi;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 80%);
+}
+
+.fighter-card__value--atk,
+.fighter-card__value--def {
+  left: 30%;
+  width: 20%;
+}
+
+.fighter-card__value--spd,
+.fighter-card__value--crt {
+  left: 76%;
+  width: 18%;
+}
+
+.fighter-card__value--atk,
+.fighter-card__value--spd {
+  top: 71.6%;
+}
+
+.fighter-card__value--def,
+.fighter-card__value--crt {
+  top: 79.2%;
+}
+
+.fighter-card__footer {
+  top: 88%;
+  left: 8%;
+  width: 84%;
+  height: 8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4cqi;
+  margin: 0;
+  color: #3a2a1a;
+  font-size: max(8px, 4.6cqi);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fighter-card__footer-slots {
+  display: flex;
+  gap: 1.4cqi;
+}
+
+.fighter-card__footer-slots span {
+  width: 3cqi;
+  height: 3cqi;
+  border: 1px solid #3a2a1a;
+}
+
+.fighter-card__footer-slots .is-filled {
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+}
+
+.fighter-card .fighter-card__footer-icon {
+  width: 4cqi;
+  height: 4cqi;
+  color: var(--color-accent-primary);
 }

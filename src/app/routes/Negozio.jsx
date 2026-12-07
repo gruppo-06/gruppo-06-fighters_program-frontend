@@ -130,7 +130,14 @@ export default function Negozio() {
       notifyCreditsChanged();
       navigate('/negozio/apertura', {
         state: {
-          opening: { id: result.openingId, pack, cards, trophy: null, balance: result.balance },
+          opening: {
+            id: result.openingId,
+            pack,
+            cards,
+            trophy: null,
+            balance: result.balance,
+            compensationCredits: result.compensationCredits ?? 0,
+          },
         },
       });
     } catch (err) {

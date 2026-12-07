@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import FighterCard from '../../components/FighterCard.jsx';
 import Tag from '../../components/Tag.jsx';
+import { compensationMessage } from './packCompensation.js';
 import './AperturaPacchetto.css';
 
 const RARITIES = [
@@ -40,7 +41,8 @@ export default function AperturaPacchetto() {
 }
 
 function Apertura({ opening }) {
-  const { pack, cards } = opening;
+  const { pack, cards, compensationCredits } = opening;
+  const compensation = compensationMessage(compensationCredits);
   const titleRef = useRef(null);
   const layout = cards.length === FAN_SIZE ? 'fan' : 'grid';
 
@@ -67,6 +69,8 @@ function Apertura({ opening }) {
           </li>
         ))}
       </ul>
+
+      {compensation && <p className="pack-opening__compensation">{compensation}</p>}
 
       <ul className="pack-opening__summary" role="list" aria-label="Riepilogo rarità">
         {summarize(cards).map(({ key, label }) => (

@@ -9,6 +9,15 @@ import { currentPlayer, notifyCreditsChanged, onCreditsChanged } from '../../ser
 import { toFighter } from '../../services/cards.js';
 import './Home.css';
 
+const MODES = [
+  {
+    value: 'ADVANCED',
+    label: 'Avanzata',
+    hint: 'Velocità, schivate, critici, sottocarte e carte effetto',
+  },
+  { value: 'BASE', label: 'Base', hint: 'Solo attacco e difesa' },
+];
+
 const RESULTS = {
   WIN: { label: 'Vittoria', tone: 'rara' },
   LOSS: { label: 'Sconfitta', tone: 'outline' },
@@ -34,6 +43,7 @@ function quickMatchError(error) {
   if (!(error instanceof ApiError)) return 'Il server non risponde. Riprova tra poco.';
   if (error.status === 409) return 'Nessun avversario disponibile al momento, riprova tra poco.';
   if (error.status === 422) return 'Il mazzo non è valido: sistemalo nella pagina Mazzi.';
+  if (error.status === 400) return 'La modalità avanzata non è attiva sul server.';
   return 'Non è stato possibile avviare la partita.';
 }
 
@@ -42,6 +52,7 @@ export default function Home() {
   const [player, setPlayer] = useState(null);
   const [decks, setDecks] = useState(null);
   const [deckId, setDeckId] = useState('');
+  const [mode, setMode] = useState('ADVANCED');
   const [daily, setDaily] = useState(null);
   const [matches, setMatches] = useState([]);
   const [requests, setRequests] = useState(0);
@@ -91,7 +102,7 @@ export default function Home() {
     setBusy(true);
     setError(null);
     try {
-      const match = await api.post('/matches/quick', { deckId: Number(deckId) });
+      const match = await api.post('/matches/quick', { deckId: Number(deckId), mode });
       notifyCreditsChanged();
       navigate(`/partita?match=${match.id}`);
     } catch (failure) {
@@ -158,6 +169,22 @@ export default function Home() {
                 ))}
               </select>
             </label>
+            <fieldset className="player-home__modes" disabled={busy}>
+              <legend>Modalità</legend>
+              {MODES.map((option) => (
+                <label key={option.value} className="player-home__mode">
+                  <input
+                    type="radio"
+                    name="mode"
+                    value={option.value}
+                    checked={mode === option.value}
+                    onChange={() => setMode(option.value)}
+                  />
+                  <span className="player-home__mode-name">{option.label}</span>
+                  <span className="player-home__mode-hint">{option.hint}</span>
+                </label>
+              ))}
+            </fieldset>
             <button className="button button--lg player-home__start" type="submit" disabled={busy}>
               <Icon name="play" size={16} />
               {busy ? 'Ricerca avversario…' : 'Gioca'}

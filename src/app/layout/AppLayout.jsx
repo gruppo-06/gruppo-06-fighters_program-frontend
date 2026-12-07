@@ -1,10 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import UserMenu from '../../components/UserMenu.jsx';
 import './AppLayout.css';
 
+/** Illustrazione di sfondo in cima a ogni pagina, come l'hero del sito pubblico. */
+const BACKDROPS = {
+  '': 'hero',
+  negozio: 'apri-pacchetti',
+  skin: 'apri-pacchetti',
+  collezione: 'hero',
+  mazzi: 'componi-il-tuo-mazzo',
+  sfide: 'sfida-i-giocatori',
+  amici: 'sfida-i-giocatori',
+  scambi: 'scambia-carte',
+  trofei: 'sblocca-trofei',
+  pass: 'sblocca-trofei',
+};
+
+function backdropFor(pathname) {
+  const section = pathname.split('/')[1] ?? '';
+  const image = BACKDROPS[section];
+  return image ? `/images/home/${image}.webp` : null;
+}
+
 const NAV_LINKS = [
+  { to: '/', label: 'Home', end: true },
   { to: '/negozio', label: 'Negozio' },
   { to: '/collezione', label: 'Collezione' },
   { to: '/mazzi', label: 'Mazzi' },
@@ -22,6 +43,8 @@ const NAV_LINKS = [
  * Ogni rotta gestisce da sé il proprio .container e le spaziature verticali.
  */
 export default function AppLayout() {
+  const backdrop = backdropFor(useLocation().pathname);
+
   // Menu hamburger (sotto i 75rem): stesso comportamento di src/pages/site-nav.js
   const [navOpen, setNavOpen] = useState(false);
   const headerRef = useRef(null);
@@ -61,10 +84,14 @@ export default function AppLayout() {
         onClick={(event) => event.target.closest('a') && setNavOpen(false)}
       >
         <div className="site-header__inner">
-          {/* <a> normale (non <Link>): il sito pubblico è fuori dalla SPA */}
-          <a className="site-logo" href="/">
-            <img src="/images/logo.webp" alt="Fighters Program – Home" width="144" height="48" />
-          </a>
+          <Link className="site-logo" to="/">
+            <img
+              src="/images/logo.webp"
+              alt="Fighters Program – Home del giocatore"
+              width="144"
+              height="48"
+            />
+          </Link>
           <button
             ref={toggleRef}
             className="site-nav-toggle"
@@ -78,9 +105,11 @@ export default function AppLayout() {
           </button>
           <nav id="site-nav" className="site-nav" aria-label="Area giocatore">
             <ul role="list">
-              {NAV_LINKS.map(({ to, label }) => (
+              {NAV_LINKS.map(({ to, label, end }) => (
                 <li key={to}>
-                  <NavLink to={to}>{label}</NavLink>
+                  <NavLink to={to} end={end}>
+                    {label}
+                  </NavLink>
                 </li>
               ))}
             </ul>
@@ -96,6 +125,13 @@ export default function AppLayout() {
       </header>
 
       <main className="app-main">
+        {backdrop && (
+          <div
+            className="app-backdrop"
+            style={{ backgroundImage: `url("${backdrop}")` }}
+            aria-hidden="true"
+          />
+        )}
         <Outlet />
       </main>
     </>

@@ -62,6 +62,7 @@ function toReplayFighter(snapshot) {
       crt: fighter.stats.crt ?? MISSING_STAT,
     },
     subcardNames: snapshot.subcardNames ?? [],
+    subcards: (snapshot.subcards ?? []).length,
   };
 }
 
@@ -102,9 +103,17 @@ function toCombatant(ownDeck, otherDeck, fighter, damage, ko, effectNames) {
 }
 
 /** Mazzo del replay pronto per la battaglia: nelle partite base le sottocarte non contano. */
-function prepareDeck(deck, mode, catalog) {
-  if (mode !== 'ADVANCED') return deck;
-  return (deck ?? []).map((snapshot) => applySubcards(snapshot, catalog));
+function prepareDeck(deck, mode, catalog, cards) {
+  const withCatalogData = (deck ?? []).map((snapshot) => withCardDetails(snapshot, cards));
+  if (mode !== 'ADVANCED') return withCatalogData;
+  return withCatalogData.map((snapshot) => applySubcards(snapshot, catalog));
+}
+
+/** Classe e paese non sono nello snapshot del replay: li prende dal catalogo delle carte. */
+function withCardDetails(snapshot, cards) {
+  const card = cards.find((candidate) => candidate.code === snapshot.code);
+  if (!card) return snapshot;
+  return { ...snapshot, fighterClass: card.fighterClass, country: card.country };
 }
 
 /** Carte ancora nel mazzo dopo quella schierata. */
@@ -119,8 +128,9 @@ function remainingCards(deck, fighter) {
  * @param {string} myNickname nickname del giocatore corrente
  * @param {{ code, name, atk, def, vel, crt }[]} [subcardCatalog] sottocarte di GET /subcards,
  *        usate per le statistiche nelle partite avanzate
+ * @param {{ code, fighterClass, country }[]} [cardCatalog] carte di GET /cards, per classe e paese
  */
-export function toBattle(replay, myNickname, subcardCatalog = []) {
+export function toBattle(replay, myNickname, subcardCatalog = [], cardCatalog = []) {
   const { log } = replay;
   if (replay.status !== 'FINISHED' || !log?.turns?.length || !log.summary) {
     throw new Error('La partita non è ancora disponibile per il replay.');
@@ -129,8 +139,8 @@ export function toBattle(replay, myNickname, subcardCatalog = []) {
   const summary = log.summary;
   const mode = replay.mode ?? log.mode;
   const decks = {
-    ONE: prepareDeck(replay.challengerDeck, mode, subcardCatalog),
-    TWO: prepareDeck(replay.opponentDeck, mode, subcardCatalog),
+    ONE: prepareDeck(replay.challengerDeck, mode, subcardCatalog, cardCatalog),
+    TWO: prepareDeck(replay.opponentDeck, mode, subcardCatalog, cardCatalog),
   };
   // Se il nickname non corrisponde a nessuno dei due, mostra il challenger come "me".
   const me =

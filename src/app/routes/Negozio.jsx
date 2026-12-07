@@ -8,7 +8,9 @@ import { ApiError, api } from '../../services/api.js';
 import { toFighter } from '../../services/cards.js';
 import { notifyCreditsChanged } from '../../services/auth.js';
 import { useCredits } from '../useCredits.js';
+import { FACTION_PACKS, PACK_IMAGES, RARITY_PACKS, VICTORY_PACK } from '../../data/previewShop.js';
 import DettaglioPacchetto from './negozio/DettaglioPacchetto.jsx';
+import MercatoDelGiorno from './negozio/MercatoDelGiorno.jsx';
 import './Negozio.css';
 
 /** Chiave di idempotenza per l'apertura di un pacchetto. */
@@ -50,7 +52,12 @@ export default function Negozio() {
       if (cancelled) return;
 
       if (packsResult.status === 'fulfilled') {
-        setPacks(packsResult.value ?? []);
+        setPacks(
+          (packsResult.value ?? []).map((pack) => ({
+            ...pack,
+            image: pack.image ?? PACK_IMAGES[pack.name],
+          })),
+        );
       } else {
         setError('Impossibile caricare i pacchetti. Riprova più tardi.');
       }
@@ -192,7 +199,7 @@ export default function Negozio() {
       {featured && (
         <section className="shop-featured" aria-labelledby="featured-title">
           {featured.image ? (
-            <img className="shop-featured__image" src={featured.image} alt="" />
+            <img className="shop-featured__image" src="/images/home/apri-pacchetti.webp" alt="" />
           ) : (
             <Icon name="image" size={24} className="shop-featured__placeholder-icon" />
           )}
@@ -235,6 +242,44 @@ export default function Negozio() {
           ))}
         </ul>
       </section>
+
+      <section className="shop-catalog" aria-labelledby="faction-title">
+        <header className="section-header">
+          <p className="eyebrow">In arrivo</p>
+          <h2 id="faction-title" className="section-header__title">
+            Pacchetti di fazione
+          </h2>
+        </header>
+        <ul className="shop-catalog__grid shop-catalog__grid--wide" role="list">
+          {FACTION_PACKS.map((pack) => (
+            <li key={pack.id}>
+              <PackCard {...pack} comingSoon />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="shop-catalog" aria-labelledby="rarity-title">
+        <header className="section-header">
+          <p className="eyebrow">In arrivo</p>
+          <h2 id="rarity-title" className="section-header__title">
+            Vittoria e pacchetti per rarità
+          </h2>
+        </header>
+        <p className="shop-note">
+          Ogni carta si possiede una sola volta: se in un pacchetto trovi una carta che hai già,
+          diventa crediti (10 Comune · 25 Rara · 60 Epica · 150 Leggendaria).
+        </p>
+        <ul className="shop-catalog__grid shop-catalog__grid--wide" role="list">
+          {[VICTORY_PACK, ...RARITY_PACKS].map((pack) => (
+            <li key={pack.id}>
+              <PackCard {...pack} comingSoon />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <MercatoDelGiorno />
 
       {selectedPack && (
         <DettaglioPacchetto

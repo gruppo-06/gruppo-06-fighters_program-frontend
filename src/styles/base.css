@@ -293,6 +293,43 @@ main section + section {
   line-height: var(--line-height-tight);
 }
 
+.faction-detail__cards {
+  max-width: 45rem;
+  margin-top: var(--space-6);
+}
+
+.faction-detail__cards-title {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-lg);
+}
+
+.faction-detail__cards .catalog-card {
+  --faction-card-glow: var(--color-rarity-comune);
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.75, 0.3, 1),
+    filter 260ms ease;
+}
+
+.faction-detail__cards .catalog-card--rara {
+  --faction-card-glow: var(--color-rarity-rara);
+}
+
+.faction-detail__cards .catalog-card--epica {
+  --faction-card-glow: var(--color-rarity-epica);
+}
+
+.faction-detail__cards .catalog-card--leggendaria {
+  --faction-card-glow: var(--color-rarity-leggendaria);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .faction-detail__cards .catalog-card:hover {
+    transform: translateY(-0.45rem) scale(1.02);
+    filter: drop-shadow(0 0.75rem 1rem rgb(0 0 0 / 35%))
+      drop-shadow(0 0 0.75rem color-mix(in srgb, var(--faction-card-glow) 48%, transparent));
+  }
+}
+
 main p + p {
   margin-top: var(--space-3);
 }

@@ -1,6 +1,6 @@
 /** Accesso e registrazione del giocatore. */
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import { login, register } from '../../services/auth.js';
 import './Accesso.css';
@@ -17,7 +17,11 @@ const MODES = {
 export default function Accesso() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [mode, setMode] = useState('login');
+  // /app/accesso?modo=registrazione apre direttamente la registrazione (link "Registrati" del sito pubblico)
+  const [searchParams] = useSearchParams();
+  const [mode, setMode] = useState(() =>
+    searchParams.get('modo') === 'registrazione' ? 'register' : 'login',
+  );
   const [form, setForm] = useState({ nickname: '', email: '', password: '' });
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);

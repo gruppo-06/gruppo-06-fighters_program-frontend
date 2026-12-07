@@ -52,22 +52,19 @@
         </button>
         <nav id="site-nav" class="site-nav" aria-label="Navigazione principale">
           <ul role="list">
-            <li><a href="/app/negozio">Negozio</a></li>
-            <li><a href="/app/collezione">Collezione</a></li>
-            <li><a href="/app/mazzi">Mazzi</a></li>
-            <li><a href="/app/scambi">Scambi</a></li>
-            <li><a href="/app/sfide">Sfide</a></li>
-            <li><a href="/app/trofei">Trofei</a></li>
+            <li><a href="/" aria-current="page">Home</a></li>
+            <li><a href="/gioco.html">Il gioco</a></li>
+            <li><a href="/pagine-statiche/regolamento.html">Regolamento</a></li>
+            <li><a href="/fazioni.html">Fazioni</a></li>
+            <li><a href="/catalogo.html">Catalogo</a></li>
+            <li><a href="/news.html">News</a></li>
+            <li><a href="/pagine-statiche/faq.html">FAQ</a></li>
           </ul>
         </nav>
         <div class="site-header__actions">
-          <!-- TODO: quando ci sarà il login, la SPA dovrà reindirizzare a /app/login chi non è autenticato -->
-          <a class="button" href="/app/partita">
-            <span class="icon icon--play" aria-hidden="true"></span>
-            Gioca
-          </a>
-          <!-- Isola React: crediti + avatar se autenticato, altrimenti "Accedi" -->
-          <div id="header-user-root"></div>
+          <!-- Chi ha già fatto l'accesso vede Gioca, crediti e nickname (src/pages/site-nav.js) -->
+          <a class="button button--secondary" href="/app/accesso" data-guest-link>Accedi</a>
+          <a class="button" href="/app/accesso?modo=registrazione" data-guest-link>Registrati</a>
         </div>
       </div>
     </header>
@@ -94,7 +91,7 @@
             perfetto e sfida giocatori da tutta Italia.
           </p>
           <div class="hero__actions">
-            <a class="button button--lg" href="/app/registrazione">
+            <a class="button button--lg" href="/app/accesso?modo=registrazione">
               <span class="icon icon--play" aria-hidden="true"></span>
               Gioca ora
             </a>
@@ -122,9 +119,13 @@
 
       <!-- Nuovi fighter: illustrazione + cornice + emblema di fazione + emblema combattente -->
       <section class="home-fighters" aria-labelledby="fighters-title">
-        <header class="container section-header section-header--center">
+        <header class="container section-header">
           <p class="eyebrow">Nuovi fighter</p>
           <h2 id="fighters-title" class="section-header__title">I fighter della Stagione 1</h2>
+          <p class="section-header__lead">
+            95 carte in quattro rarità, da Comune a Leggendaria: ecco alcuni dei fighter che puoi
+            trovare nei pacchetti.
+          </p>
         </header>
 
         <ul class="card-fan" role="list">
@@ -368,10 +369,12 @@
           </li>
         </ul>
 
-        <a class="button button--secondary" href="/catalogo.html">
-          Esplora il catalogo
-          <span class="icon icon--arrow-right" aria-hidden="true"></span>
-        </a>
+        <div class="container section-actions">
+          <a class="button button--secondary" href="/catalogo.html">
+            Esplora il catalogo
+            <span class="icon icon--arrow-right" aria-hidden="true"></span>
+          </a>
+        </div>
       </section>
 
       <!-- Come funziona -->
@@ -379,96 +382,161 @@
         <div class="container">
           <header class="section-header">
             <p class="eyebrow">Come funziona</p>
-            <h2 id="steps-title" class="section-header__title">Dal pacchetto alla vittoria</h2>
+            <h2 id="steps-title" class="section-header__title">Il gioco in 5 passi</h2>
+            <p class="section-header__lead">
+              Il sito è diviso in 5 sezioni, una per ogni cosa che puoi fare. Segui i passi in
+              ordine oppure vai direttamente a quello che ti interessa.
+            </p>
           </header>
 
-          <div class="step-grids">
-            <!-- Riga 1: grande a sinistra + 2 impilate a destra -->
-            <div class="step-grid step-grid--featured">
-              <article class="step-card step-card--image">
+          <!-- Un passo per riga: l'immagine arriva fino al testo e sfuma nello sfondo,
+               a righe alterne da un lato e dall'altro -->
+          <ol class="journey" role="list">
+            <li class="journey-step" id="passo-negozio">
+              <div class="journey-step__media">
                 <img
-                  class="step-card__image"
+                  class="journey-step__image"
                   src="/images/home/apri-pacchetti.webp"
                   alt=""
                   width="541"
                   height="578"
+                  loading="lazy"
                 />
-                <div class="step-card__content">
-                  <p class="step-card__number">01</p>
-                  <h3 class="step-card__title">Apri pacchetti</h3>
-                  <p class="step-card__text">
-                    Spendi i crediti e scopri carte casuali, con rarità garantite in ogni pacchetto.
-                  </p>
-                </div>
-              </article>
+              </div>
+              <div class="journey-step__body">
+                <p class="journey-step__label">
+                  <span class="journey-step__number" aria-hidden="true">01</span>
+                  <span>
+                    <span class="visually-hidden">Passo 1 di 5:</span>
+                    <span class="icon icon--shop" aria-hidden="true"></span>
+                    Negozio
+                  </span>
+                </p>
+                <h3 class="journey-step__title">Apri i pacchetti</h3>
+                <p class="journey-step__text">
+                  Spendi i crediti per aprire i pacchetti e scopri carte casuali, con rarità
+                  garantite in ogni pacchetto.
+                </p>
+              </div>
+            </li>
 
-              <article class="step-card step-card--image">
+            <li class="journey-step" id="passo-mazzi">
+              <div class="journey-step__media">
                 <img
-                  class="step-card__image"
+                  class="journey-step__image"
                   src="/images/home/componi-il-tuo-mazzo.webp"
                   alt=""
                   width="541"
                   height="578"
+                  loading="lazy"
                 />
-                <div class="step-card__content">
-                  <p class="step-card__number">02</p>
-                  <h3 class="step-card__title">Componi il mazzo</h3>
-                  <p class="step-card__text">
-                    Scegli i fighter, equipaggia le sottocarte, aggiungi carte Effetto.
-                  </p>
-                </div>
-              </article>
+              </div>
+              <div class="journey-step__body">
+                <p class="journey-step__label">
+                  <span class="journey-step__number" aria-hidden="true">02</span>
+                  <span>
+                    <span class="visually-hidden">Passo 2 di 5:</span>
+                    <span class="icon icon--deck" aria-hidden="true"></span>
+                    Mazzi
+                  </span>
+                </p>
+                <h3 class="journey-step__title">Componi il mazzo</h3>
+                <p class="journey-step__text">
+                  Scegli i fighter della tua collezione, equipaggiali con le sottocarte e aggiungi
+                  le carte Effetto.
+                </p>
+              </div>
+            </li>
 
-              <article class="step-card step-card--image">
+            <li class="journey-step" id="passo-sfide">
+              <div class="journey-step__media">
                 <img
-                  class="step-card__image"
+                  class="journey-step__image"
                   src="/images/home/sfida-i-giocatori.webp"
                   alt=""
                   width="541"
                   height="578"
+                  loading="lazy"
                 />
-                <div class="step-card__content">
-                  <p class="step-card__number">03</p>
-                  <h3 class="step-card__title">Sfida i giocatori</h3>
-                  <p class="step-card__text">La partita è simulata e la rivedi turno per turno.</p>
-                </div>
-              </article>
-            </div>
+              </div>
+              <div class="journey-step__body">
+                <p class="journey-step__label">
+                  <span class="journey-step__number" aria-hidden="true">03</span>
+                  <span>
+                    <span class="visually-hidden">Passo 3 di 5:</span>
+                    <span class="icon icon--play" aria-hidden="true"></span>
+                    Sfide
+                  </span>
+                </p>
+                <h3 class="journey-step__title">Sfida i giocatori</h3>
+                <p class="journey-step__text">
+                  Metti alla prova il tuo mazzo contro gli altri giocatori. La partita è simulata e
+                  puoi rivederla turno per turno.
+                </p>
+              </div>
+            </li>
 
-            <!-- Riga 2: due card uguali -->
-            <div class="step-grid step-grid--pair">
-              <article class="step-card step-card--image">
+            <li class="journey-step" id="passo-scambi">
+              <div class="journey-step__media">
                 <img
-                  class="step-card__image"
+                  class="journey-step__image"
                   src="/images/home/scambia-carte.webp"
                   alt=""
                   width="541"
                   height="578"
+                  loading="lazy"
                 />
-                <div class="step-card__content">
-                  <p class="step-card__number">04</p>
-                  <h3 class="step-card__title">Scambia carte</h3>
-                  <p class="step-card__text">Proponi scambi liberi: 1 contro 3, 2 contro 1…</p>
-                </div>
-              </article>
+              </div>
+              <div class="journey-step__body">
+                <p class="journey-step__label">
+                  <span class="journey-step__number" aria-hidden="true">04</span>
+                  <span>
+                    <span class="visually-hidden">Passo 4 di 5:</span>
+                    <span class="icon icon--cards" aria-hidden="true"></span>
+                    Scambi
+                  </span>
+                </p>
+                <h3 class="journey-step__title">Scambia le carte</h3>
+                <p class="journey-step__text">
+                  Proponi scambi liberi agli altri giocatori, anche con un numero diverso di carte:
+                  1 contro 3, 2 contro 1…
+                </p>
+              </div>
+            </li>
 
-              <article class="step-card step-card--image">
+            <li class="journey-step" id="passo-trofei">
+              <div class="journey-step__media">
                 <img
-                  class="step-card__image"
+                  class="journey-step__image"
                   src="/images/home/sblocca-trofei.webp"
                   alt=""
                   width="541"
                   height="578"
+                  loading="lazy"
                 />
-                <div class="step-card__content">
-                  <p class="step-card__number">05</p>
-                  <h3 class="step-card__title">Sblocca trofei</h3>
-                  <p class="step-card__text">
-                    Ogni traguardo ti premia con crediti e oggetti esclusivi.
-                  </p>
-                </div>
-              </article>
-            </div>
+              </div>
+              <div class="journey-step__body">
+                <p class="journey-step__label">
+                  <span class="journey-step__number" aria-hidden="true">05</span>
+                  <span>
+                    <span class="visually-hidden">Passo 5 di 5:</span>
+                    <span class="icon icon--trophy" aria-hidden="true"></span>
+                    Trofei
+                  </span>
+                </p>
+                <h3 class="journey-step__title">Sblocca i trofei</h3>
+                <p class="journey-step__text">
+                  Ogni traguardo raggiunto ti premia con crediti e oggetti esclusivi.
+                </p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="section-actions">
+            <a class="button button--secondary" href="/pagine-statiche/regolamento.html">
+              Leggi il regolamento
+              <span class="icon icon--arrow-right" aria-hidden="true"></span>
+            </a>
           </div>
         </div>
       </section>
@@ -476,15 +544,13 @@
       <!-- Fazioni -->
       <section class="home-factions" aria-labelledby="factions-title">
         <div class="container">
-          <div class="home-factions__header">
-            <header class="section-header">
-              <p class="eyebrow">Le fazioni</p>
-              <h2 id="factions-title" class="section-header__title">Scegli da che parte stare</h2>
-            </header>
-            <p class="home-factions__intro">
+          <header class="section-header">
+            <p class="eyebrow">Le fazioni</p>
+            <h2 id="factions-title" class="section-header__title">Scegli da che parte stare</h2>
+            <p class="section-header__lead">
               Cinque fazioni geografiche, 16 fighter ciascuna, 1 leggendario.
             </p>
-          </div>
+          </header>
 
           <ul class="faction-list" role="list">
             <li>
@@ -492,8 +558,8 @@
                 <img
                   src="/images/home/fazione-panamericana.webp"
                   alt="Confederazione Panamericana"
-                  width="224"
-                  height="500"
+                  width="752"
+                  height="1254"
                   loading="lazy"
                 />
               </a>
@@ -503,8 +569,8 @@
                 <img
                   src="/images/home/fazione-eurasiatica.webp"
                   alt="Confederazione Eurasiatica"
-                  width="224"
-                  height="500"
+                  width="752"
+                  height="1254"
                   loading="lazy"
                 />
               </a>
@@ -514,8 +580,8 @@
                 <img
                   src="/images/home/fazione-africana.webp"
                   alt="Confederazione Africana"
-                  width="224"
-                  height="500"
+                  width="752"
+                  height="1252"
                   loading="lazy"
                 />
               </a>
@@ -525,8 +591,8 @@
                 <img
                   src="/images/home/fazione-euroatlantica.webp"
                   alt="Confederazione Euroatlantica"
-                  width="224"
-                  height="500"
+                  width="752"
+                  height="1254"
                   loading="lazy"
                 />
               </a>
@@ -536,13 +602,20 @@
                 <img
                   src="/images/home/fazione-indo-pacifica.webp"
                   alt="Confederazione Indo-Pacifica"
-                  width="224"
-                  height="500"
+                  width="752"
+                  height="1252"
                   loading="lazy"
                 />
               </a>
             </li>
           </ul>
+
+          <div class="section-actions">
+            <a class="button button--secondary" href="/fazioni.html">
+              Scopri le fazioni
+              <span class="icon icon--arrow-right" aria-hidden="true"></span>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -550,20 +623,16 @@
       <section class="home-trophies" aria-labelledby="trophies-title">
         <div class="container">
           <div class="trophy-panel">
-            <div class="trophy-panel__text">
+            <header class="section-header trophy-panel__header">
               <p class="eyebrow">Trofei e gamification</p>
               <h2 id="trophies-title" class="section-header__title trophy-panel__title">
                 Ogni azione ti avvicina a un trofeo
               </h2>
-              <p class="trophy-panel__lead">
+              <p class="section-header__lead">
                 Vinci partite, completa la collezione, scambia carte: sblocchi crediti, dorsi
                 esclusivi e titoli per il profilo.
               </p>
-              <a class="button button--secondary" href="/app/trofei">
-                Scopri i trofei
-                <span class="icon icon--arrow-right" aria-hidden="true"></span>
-              </a>
-            </div>
+            </header>
 
             <!-- Esempi illustrativi, non i progressi reali del giocatore -->
             <ul class="trophy-list" role="list">
@@ -619,6 +688,13 @@
                 <p class="trophy__progress">62 / 95</p>
               </li>
             </ul>
+
+            <div class="section-actions trophy-panel__actions">
+              <a class="button button--secondary" href="/app/trofei">
+                Scopri i trofei
+                <span class="icon icon--arrow-right" aria-hidden="true"></span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -627,18 +703,23 @@
       <section class="home-cta" aria-labelledby="cta-title">
         <div class="container">
           <div class="cta-panel">
-            <h2 id="cta-title" class="cta-panel__title">Il tuo primo mazzo ti aspetta</h2>
-            <p class="cta-panel__lead">
-              Registrati e ricevi
-              <span class="icon icon--credits" aria-hidden="true"></span>
-              500 crediti di benvenuto.
-            </p>
-            <div class="cta-panel__actions">
-              <a class="button button--lg" href="/app/registrazione">
+            <header class="section-header">
+              <p class="eyebrow">Inizia ora</p>
+              <h2 id="cta-title" class="section-header__title cta-panel__title">
+                Il tuo primo mazzo ti aspetta
+              </h2>
+              <p class="section-header__lead">
+                Registrati e ricevi
+                <span class="icon icon--credits" aria-hidden="true"></span>
+                500 crediti di benvenuto.
+              </p>
+            </header>
+            <div class="section-actions">
+              <a class="button button--lg" href="/app/accesso?modo=registrazione">
                 <span class="icon icon--play" aria-hidden="true"></span>
                 Inizia a giocare
               </a>
-              <a class="button button--secondary button--lg" href="/app/login">Accedi</a>
+              <a class="button button--secondary button--lg" href="/app/accesso">Accedi</a>
             </div>
           </div>
         </div>
@@ -646,25 +727,47 @@
     </main>
 
     <footer class="site-footer">
-      <div class="container site-footer__inner">
-        <a class="site-footer__logo" href="/">
-          <img src="/images/logo.webp" alt="Fighters Program – Home" width="111" height="37" />
-        </a>
-        <nav aria-label="Link utili">
-          <ul role="list">
-            <!-- TODO: chi-siamo.html e glossario.html non esistono ancora -->
-            <li><a href="./pagine-statiche/chi-siamo.html">Chi siamo</a></li>
-            <li><a href="./pagine-statiche/regolamento.html">Regolamento</a></li>
-            <li><a href="./pagine-statiche/faq.html">FAQ</a></li>
-            <li><a href="./pagine-statiche/glossario.html">Glossario</a></li>
-            <li><a href="./pagine-statiche/contatti.html">Contatti</a></li>
-            <li><a href="./pagine-statiche/privacy.html">Privacy</a></li>
-          </ul>
-        </nav>
+      <div class="container">
+        <div class="site-footer__main">
+          <div class="site-footer__brand">
+            <a class="site-footer__logo" href="/">
+              <img src="/images/logo.webp" alt="Fighters Program – Home" width="180" height="60" />
+            </a>
+            <p class="site-footer__tagline">
+              Il gioco di carte collezionabili 100% digitale: apri pacchetti, costruisci il mazzo e
+              sfida giocatori da tutta Italia.
+            </p>
+          </div>
+          <nav
+            class="site-footer__group site-footer__group--esplora"
+            aria-labelledby="footer-esplora"
+          >
+            <p id="footer-esplora" class="site-footer__title">Esplora</p>
+            <ul role="list">
+              <li><a href="/" aria-current="page">Home</a></li>
+              <li><a href="/gioco.html">Il gioco</a></li>
+              <li><a href="/pagine-statiche/regolamento.html">Regolamento</a></li>
+              <li><a href="/fazioni.html">Fazioni</a></li>
+              <li><a href="/catalogo.html">Catalogo</a></li>
+              <li><a href="/news.html">News</a></li>
+              <li><a href="/pagine-statiche/faq.html">FAQ</a></li>
+            </ul>
+          </nav>
+          <nav class="site-footer__group" aria-labelledby="footer-info">
+            <p id="footer-info" class="site-footer__title">Informazioni</p>
+            <ul role="list">
+              <li><a href="/pagine-statiche/glossario.html">Glossario</a></li>
+              <li><a href="/pagine-statiche/chi-siamo.html">Chi siamo</a></li>
+              <li><a href="/pagine-statiche/contatti.html">Contatti</a></li>
+              <li><a href="/pagine-statiche/privacy.html">Privacy</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="site-footer__bottom">
+          <p>&copy; 2026 Fighters Program</p>
+        </div>
       </div>
     </footer>
-
-    <script type="module" src="/src/pages/header.jsx"></script>
     <script type="module" src="/src/pages/site-nav.js"></script>
   </body>
 </html>

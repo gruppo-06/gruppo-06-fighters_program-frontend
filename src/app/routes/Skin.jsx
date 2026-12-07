@@ -28,7 +28,8 @@ export default function Skin() {
   return (
     <div className="container skin">
       <Placeholder
-        eyebrow="Anteprima — dati di esempio"
+        eyebrow="Personalizzazione"
+        headingLevel={1}
         title="Negozio Skin"
         description="Scegli skin per personalizzare l'aspetto delle tue carte e del tuo avatar. Le skin sono puramente cosmetiche e non influiscono sul gameplay."
       >

@@ -124,7 +124,8 @@ export default function Pass() {
   return (
     <div className="container pass">
       <Placeholder
-        eyebrow="Anteprima — dati di esempio"
+        eyebrow="Stagione 1"
+        headingLevel={1}
         title="Pass Battaglia"
         description="Completa sfide, guadagna XP e sblocca ricompense gratuite e premium. La Stagione 1 dura 30 livelli."
       >

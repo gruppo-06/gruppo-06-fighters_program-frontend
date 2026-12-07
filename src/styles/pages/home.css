@@ -509,6 +509,53 @@
   gap: var(--space-8);
 }
 
+/* ---------- Ultime news (card da components/news.css) ---------- */
+.home-news {
+  padding-block: var(--space-16) var(--space-10);
+}
+
+.home-news .container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/*
+ * Anteprima compatta: titolo più piccolo, niente riassunto.
+ * Su mobile le card scorrono in orizzontale come le fazioni (si intravede la successiva).
+ */
+.news-grid--home {
+  grid-auto-flow: column;
+  grid-auto-columns: 82%;
+  gap: var(--space-4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: var(--space-2);
+}
+
+.news-grid--home li {
+  scroll-snap-align: start;
+}
+
+/* Card strette: categoria e data su due righe, senza il separatore che resterebbe da solo */
+.news-grid--home .news-meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.news-grid--home .news-meta time::before {
+  content: none;
+}
+
+.news-grid--home .news-card__body {
+  padding: var(--space-5);
+}
+
+.news-grid--home .news-card__title {
+  font-size: var(--font-size-lg);
+}
+
 /* ---------- CTA finale ---------- */
 .home-cta {
   padding-block: var(--space-10) var(--space-24);
@@ -568,6 +615,17 @@
   .home-steps,
   .home-factions {
     padding-block: var(--space-20);
+  }
+
+  .home-news {
+    padding-block: var(--space-20) var(--space-10);
+  }
+
+  .news-grid--home {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    padding-bottom: 0;
   }
 
   /*
@@ -673,6 +731,17 @@
 @media (min-width: 75rem) {
   .card-fan {
     --fan-scale: 1;
+  }
+
+  /* Card abbastanza larghe: categoria e data tornano sulla stessa riga */
+  .news-grid--home .news-meta {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .news-grid--home .news-meta time::before {
+    content: '·';
   }
 }
 

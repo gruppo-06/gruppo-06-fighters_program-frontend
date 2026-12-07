@@ -168,6 +168,15 @@
   gap: 2.4cqi;
 }
 
+/* ---------- Compensation credits ---------- */
+.pack-opening__compensation {
+  padding-inline: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
 /* ---------- Riepilogo e azioni ---------- */
 .pack-opening .pack-opening__summary {
   display: flex;

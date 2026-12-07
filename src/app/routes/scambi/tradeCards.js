@@ -5,7 +5,7 @@
 
 /**
  * Carte che il giocatore può offrire: quelle della sua collezione.
- * `max` è il numero di copie possedute.
+ * Ogni fighter si possiede una volta sola: `max` è sempre 1.
  */
 export function offerableCards(collection) {
   return collection
@@ -15,28 +15,35 @@ export function offerableCards(collection) {
       code: entry.code,
       name: entry.name,
       rarity: entry.rarity,
-      max: entry.quantity,
+      max: 1,
       card: entry,
     }))
     .sort((a, b) => a.code.localeCompare(b.code));
 }
 
 /**
- * Carte che il giocatore può chiedere: tutto il catalogo.
+ * Carte che il giocatore può chiedere: il catalogo meno quelle che possiede già
+ * (non si può ricevere un doppione di una carta).
  * POST /trades vuole il cardId, che il catalogo espone solo se il backend
- * restituisce `id`; altrimenti lo ricaviamo dalla collezione del giocatore.
- * Le carte di cui non si conosce l'id finiscono in `unavailable`.
+ * restituisce `id`; le carte di cui non si conosce l'id finiscono in `unavailable`.
  */
 export function requestableCards(catalog, collection) {
-  const ownedIds = new Map(collection.map((entry) => [entry.code, entry.cardId]));
+  const ownedCodes = new Set(collection.map((entry) => entry.code));
+  const ownedIds = new Set(collection.map((entry) => entry.cardId));
   const available = [];
   let unavailable = 0;
   for (const card of catalog) {
-    const cardId = card.id ?? ownedIds.get(card.code);
-    if (cardId == null) {
+    if (ownedCodes.has(card.code) || ownedIds.has(card.id)) continue;
+    if (card.id == null) {
       unavailable += 1;
     } else {
-      available.push({ cardId, code: card.code, name: card.name, rarity: card.rarity, card });
+      available.push({
+        cardId: card.id,
+        code: card.code,
+        name: card.name,
+        rarity: card.rarity,
+        card,
+      });
     }
   }
   available.sort((a, b) => a.code.localeCompare(b.code));
@@ -54,23 +61,19 @@ export function filterCards(options, text) {
 }
 
 /**
- * Nuove righe di un lato dopo aver impostato `quantity` copie di `option`:
- * 0 toglie la carta, il massimo è `option.max` (copie possedute) se c'è.
+ * Nuove righe di un lato dopo aver scelto `option`: la carta entra nel lato
+ * se non c'era, esce se era già stata scelta. Ogni fighter si scambia una volta sola.
  */
-export function setCardQuantity(items, option, quantity) {
-  const copies = Math.min(quantity, option.max ?? Infinity);
-  if (copies <= 0) return items.filter((item) => item.cardId !== option.cardId);
+export function toggleCard(items, option) {
   if (items.some((item) => item.cardId === option.cardId)) {
-    return items.map((item) =>
-      item.cardId === option.cardId ? { ...item, quantity: copies } : item,
-    );
+    return items.filter((item) => item.cardId !== option.cardId);
   }
-  return [...items, { ...option, quantity: copies }];
+  return [...items, option];
 }
 
 /** Corpo di POST /trades a partire dalle righe scelte nel form. */
 export function tradeRequestBody(recipientNickname, offered, requested) {
-  const toRequest = ({ cardId, quantity }) => ({ cardId, quantity });
+  const toRequest = ({ cardId }) => ({ cardId });
   return {
     recipientNickname: recipientNickname.trim(),
     offered: offered.map(toRequest),
@@ -102,16 +105,18 @@ export function validateTrade(nickname, offered, requested) {
   return errors;
 }
 
-const NOT_ENOUGH_OWN = 'You do not have enough uncommitted copies';
-const NOT_ENOUGH_RECIPIENT = 'The recipient does not own enough copies';
+const ALREADY_OWNED = 'ALREADY_OWNED';
+const NOT_FREE_TO_OFFER = 'You do not have enough uncommitted copies';
+const RECIPIENT_MISSES_CARD = 'The recipient does not own enough copies';
 const SELF_TRADE = 'You cannot trade with yourself';
 
 /**
  * Errore di POST /trades → { field, text }: `field` è la parte del form da correggere
  * (nickname, offered, requested) oppure "form" se riguarda tutto lo scambio.
  * `status` è null se la richiesta non è arrivata al server.
+ * `code` è il codice del backend (es. 'ALREADY_OWNED'), se c'è.
  */
-export function proposeError(status, message, nickname) {
+export function proposeError(status, message, nickname, code) {
   const name = nickname.trim();
   if (status === null) return { field: 'form', text: NETWORK_ERROR };
   if (status === 401) return { field: 'form', text: SESSION_EXPIRED };
@@ -124,16 +129,22 @@ export function proposeError(status, message, nickname) {
   if (status === 400 && message === SELF_TRADE) {
     return { field: 'nickname', text: 'Non puoi proporre uno scambio a te stesso.' };
   }
-  if (status === 422 && message === NOT_ENOUGH_OWN) {
+  if (status === 422 && code === ALREADY_OWNED) {
     return {
-      field: 'offered',
-      text: 'Non hai abbastanza copie libere di queste carte: alcune sono già impegnate in scambi in attesa. Riduci le copie o annulla uno scambio inviato.',
+      field: 'form',
+      text: 'Il giocatore possiede già una delle carte offerte, oppure tu possiedi già una di quelle richieste.',
     };
   }
-  if (status === 422 && message === NOT_ENOUGH_RECIPIENT) {
+  if (status === 422 && message === NOT_FREE_TO_OFFER) {
+    return {
+      field: 'offered',
+      text: 'Alcune carte che offri sono già impegnate in uno scambio in attesa. Toglile o annulla quello scambio.',
+    };
+  }
+  if (status === 422 && message === RECIPIENT_MISSES_CARD) {
     return {
       field: 'requested',
-      text: `@${name} non possiede abbastanza copie delle carte che chiedi. Riduci le copie o scegli altre carte.`,
+      text: `@${name} non possiede più alcune delle carte che chiedi. Scegline altre.`,
     };
   }
   if (status === 422) {

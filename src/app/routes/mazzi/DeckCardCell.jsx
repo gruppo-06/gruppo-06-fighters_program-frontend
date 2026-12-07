@@ -1,34 +1,23 @@
 import FighterCard from '../../../components/FighterCard.jsx';
 import Icon from '../../../components/Icon.jsx';
-import { maxCopies } from './deckRules.js';
 
 /**
- * Carta della collezione nell'editor del mazzo (Figma: MAZZI – cella carta).
- * Sotto la carta: indicatore "Nel mazzo n/max" e azione
- * - nessuna copia nel mazzo → "Aggiungi" (o il motivo per cui non si può)
- * - qualche copia → stepper − / + con la cella evidenziata
- * - limite di copie possedute o del regolamento raggiunto → carta attenuata e + disabilitato
+ * Collection card in the deck editor (Figma: MAZZI – card cell).
+ * A fighter can be in the deck at most once: when it already is, the cell
+ * shows a remove button and a disabled add button; otherwise it shows an
+ * "Aggiungi" button or the reason why the card cannot be added.
  *
- * Il massimo è min(MAX_COPIES, copie possedute), con il limite di 1 per le Leggendarie.
- *
- * TODO: quando la carta sarà composta a layer (illustrazione, cornice di fazione, …)
- * basta sostituire <FighterCard> qui: il resto della cella non cambia.
+ * TODO: when the card is composed in layers (illustration, faction frame, …)
+ * only <FighterCard> needs to be replaced here; the rest of the cell stays the same.
  *
  * @param {object} card
- * @param {number} inDeck       copie già nel mazzo
- * @param {string|null} blockReason  motivo per cui non si può aggiungere (null = si può)
+ * @param {number} inDeck          copies already in the deck (0 or 1)
+ * @param {string|null} blockReason  reason why the card cannot be added (null = it can)
  */
 export default function DeckCardCell({ card, inDeck, blockReason, onAdd, onRemove }) {
-  const limit = maxCopies(card);
-  const atLimit = inDeck >= limit;
   const canAdd = blockReason === null;
 
-  const classes = [
-    'deck-cell',
-    inDeck > 0 && !atLimit && 'is-in-deck',
-    atLimit && inDeck > 0 && 'is-maxed',
-    !card.owned && 'is-missing',
-  ]
+  const classes = ['deck-cell', inDeck > 0 && 'is-in-deck', !card.owned && 'is-missing']
     .filter(Boolean)
     .join(' ');
 
@@ -40,17 +29,16 @@ export default function DeckCardCell({ card, inDeck, blockReason, onAdd, onRemov
           type="button"
           className="deck-stepper__button"
           onClick={onRemove}
-          aria-label={`Togli una copia di ${card.name}`}
+          aria-label={`Togli ${card.name} dal mazzo`}
         >
           <Icon name="minus" size={16} />
         </button>
-        <span className="deck-stepper__label">Nel mazzo</span>
         <button
           type="button"
           className="deck-stepper__button"
           onClick={onAdd}
           disabled={!canAdd}
-          aria-label={`Aggiungi una copia di ${card.name}`}
+          aria-label={`Aggiungi ${card.name} al mazzo`}
           title={blockReason ?? undefined}
         >
           <Icon name="plus" size={16} />
@@ -76,24 +64,6 @@ export default function DeckCardCell({ card, inDeck, blockReason, onAdd, onRemov
   return (
     <li className={classes}>
       <FighterCard fighter={card} owned={card.owned} className="deck-cell__card" />
-
-      <div className="deck-cell__count">
-        <span>Nel mazzo</span>
-        <span className="deck-cell__pips" aria-hidden="true">
-          {Array.from({ length: limit }, (_, i) => (
-            <span key={i} className={i < inDeck ? 'is-filled' : undefined} />
-          ))}
-        </span>
-        <span>
-          <span aria-hidden="true">
-            {inDeck}/{limit}
-          </span>
-          <span className="visually-hidden">
-            {inDeck} su {limit}
-          </span>
-        </span>
-      </div>
-
       {action}
     </li>
   );

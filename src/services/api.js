@@ -14,7 +14,12 @@
  * (ascoltalo con onSessionExpired): la SPA lo usa per tornare all'accesso.
  */
 
-const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
+/**
+ * `import.meta.env` esiste solo con Vite: sotto Node (npm test) manca e vale {}.
+ * Le variabili d'ambiente non configurate si comportano come se non ci fossero.
+ */
+const ENV = import.meta.env ?? {};
+const BASE_URL = (ENV.VITE_API_URL ?? '').replace(/\/+$/, '');
 const TOKEN_KEY = 'fighters-program.token';
 
 /** Il token si considera scaduto un po' prima, per non usarlo proprio mentre scade. */
@@ -89,7 +94,7 @@ export function onSessionExpired(listener) {
   return () => window.removeEventListener(SESSION_EXPIRED_EVENT, listener);
 }
 
-if (!BASE_URL && import.meta.env.DEV) {
+if (!BASE_URL && ENV.DEV) {
   console.warn('[api] VITE_API_URL non impostata: copia .env.example in .env');
 }
 

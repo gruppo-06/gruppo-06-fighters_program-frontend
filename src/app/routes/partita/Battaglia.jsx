@@ -47,6 +47,11 @@ function choreography(event) {
   return plan;
 }
 
+/** Effect cards that entered play in the round, for the given side (the one that played them). */
+function playedEffectsOf(event, side) {
+  return (event.playedEffects ?? []).filter((effect) => effect.side === side);
+}
+
 /**
  * @param {boolean} finished  partita conclusa: mostra l'ultimo round, fermo,
  *                            e rende inerte la schermata (sopra c'è il risultato)
@@ -152,6 +157,7 @@ export default function Battaglia({ match, onEnd, finished = false }) {
           hit={event.me}
           motion={plan.me}
           advanced={match.advanced}
+          playedEffects={playedEffectsOf(event, 'me')}
         />
 
         <div className="arena__vs">
@@ -171,6 +177,7 @@ export default function Battaglia({ match, onEnd, finished = false }) {
           hit={event.opponent}
           motion={plan.opponent}
           advanced={match.advanced}
+          playedEffects={playedEffectsOf(event, 'opponent')}
         />
 
         <div className="arena__deck arena__deck--opponent">
@@ -214,7 +221,7 @@ function PlayerStatus({ player, side, state, startingHp }) {
 }
 
 /** Carta in campo con i danni subiti nel round. */
-function Combatant({ side, hit, motion, advanced }) {
+function Combatant({ side, hit, motion, advanced, playedEffects = [] }) {
   const attackAt = motion.attackSlot ? ATTACK_AT[motion.attackSlot] : null;
   const reactAt = motion.reactSlot ? ATTACK_AT[motion.reactSlot] + IMPACT_DELAY : 0.15;
   const motionClasses = [
@@ -262,6 +269,26 @@ function Combatant({ side, hit, motion, advanced }) {
         </div>
         {advanced && <CombatFlags hit={hit} />}
       </div>
+      {playedEffects.length > 0 && (
+        <ul
+          className="combatant__played-effects"
+          role="list"
+          aria-label="Carte effetto giocate nel round"
+        >
+          {playedEffects.map((effect) => (
+            <li key={effect.key} className="combatant__played-effect">
+              <img className="combatant__played-effect-art" src={effect.image} alt={effect.name} />
+              <div className="combatant__played-effect-body">
+                <p className="combatant__played-effect-label">Carta effetto</p>
+                <p className="combatant__played-effect-name">{effect.name}</p>
+                {effect.cardName && (
+                  <p className="combatant__played-effect-target">su {effect.cardName}</p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
       {advanced && hit.effects?.length > 0 && (
         <ul className="combatant__subcards" role="list" aria-label="Carte effetto attive">
           {hit.effects.map((name, i) => (

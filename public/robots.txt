@@ -5,5 +5,5 @@ Allow: /
 Disallow: /app
 Disallow: /app.html
 
-# TODO: sostituire con il dominio reale quando esisterà la sitemap
-# Sitemap: https://www.example.com/sitemap.xml
+# Replace the example domain with the real one at release
+Sitemap: https://www.example.com/sitemap.xml

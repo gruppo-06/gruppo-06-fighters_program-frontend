@@ -446,7 +446,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-2);
-  max-width: min(100%, 15.5rem);
+  max-width: min(100%, 20rem);
   padding: 0;
   list-style: none;
 }
@@ -456,7 +456,7 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  max-width: 15.5rem;
+  max-width: 20rem;
   padding: var(--space-2);
   background: var(--color-background-surface-sunken);
   border: 1px solid var(--color-border-strong);
@@ -468,7 +468,7 @@
 
 .combatant__played-effect-art {
   flex: none;
-  width: 2.75rem;
+  width: 4.25rem;
   aspect-ratio: 3 / 4;
   object-fit: cover;
   background: var(--color-background-placeholder);

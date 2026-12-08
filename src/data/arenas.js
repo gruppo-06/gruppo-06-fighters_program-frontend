@@ -18,6 +18,20 @@ export const ARENAS = [
   { slug: 'fp-pa-01', name: 'Terrazza delle Cordigliere', place: 'San Pedro de Atacama (Cile)' },
   { slug: 'fp-pa-02', name: 'Molo Metropolitano', place: 'Balboa, Città di Panama' },
   { slug: 'fp-pa-03', name: 'Corte dei Caraibi', place: 'Cap-Haïtien (Haiti)' },
+  { slug: 'stage-bosphorus-crossing', name: 'Bosphorus Crossing', place: 'Istanbul (Turchia)' },
+  { slug: 'stage-eko-thunder', name: 'Eko Thunder', place: 'Lagos (Nigeria)' },
+  { slug: 'stage-kai-tak-hangar', name: 'Kai Tak Hangar', place: 'Hong Kong (Cina)' },
+  { slug: 'stage-mirror-horizon', name: 'Mirror Horizon', place: 'Bolivia' },
+  { slug: 'stage-monsoon-pavilion', name: 'Monsoon Pavilion', place: 'Malesia' },
+  { slug: 'stage-sahara-signal', name: 'Sahara Signal', place: 'Marocco' },
+  { slug: 'stage-salt-vault', name: 'Salt Vault', place: 'Armenia' },
+  {
+    slug: 'stage-santa-teresa-streets',
+    name: 'Santa Teresa Streets',
+    place: 'Rio de Janeiro (Brasile)',
+  },
+  { slug: 'stage-seto-docks', name: 'Seto Docks', place: 'Giappone' },
+  { slug: 'stage-vittorio-square', name: 'Vittorio Square', place: 'Italia' },
 ].map((arena) => ({ ...arena, image: `/images/arene/${arena.slug}.webp` }));
 
 /** La stessa partita si gioca sempre nella stessa arena. */

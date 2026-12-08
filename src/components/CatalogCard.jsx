@@ -11,23 +11,28 @@ const STATS = [
 ];
 
 /**
- * Carta del catalogo composta dagli strati in public/images/cards
- * (illustrazione, cornice di rarità, emblemi di fazione e classe) con nome e statistiche come testo.
- * Solo per la pagina catalogo: le altre schermate usano FighterCard.
+ * Card composed from the layers in public/images/cards
+ * (illustration, rarity frame, faction and class emblems) with name and stats as text.
+ * Used by Catalogo and Collezione, which show the same cards.
  *
- * @param {object} fighter  oggetto di toFighter (services/cards.js)
+ * @param {object} fighter  object built by toFighter (services/cards.js)
+ * @param {boolean} [owned=true]  false → not-owned card (reduced opacity)
  */
-export default function CatalogCard({ fighter }) {
+export default function CatalogCard({ fighter, owned = true }) {
   const { faction, role, rarity, image, stats } = fighter;
   const layers = cardLayers(fighter);
-  // Prima l'illustrazione locale; se non si carica, una sola volta quella del backend
+  // Local illustration first; if it fails to load, fall back once to the backend one
   const [art, setArt] = useState(layers.illustration ?? image);
   const handleArtError = () => {
     if (image && art !== image) setArt(image);
   };
 
+  const classes = ['catalog-card', `catalog-card--${rarity}`, !owned && 'is-locked']
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <article className={`catalog-card catalog-card--${rarity}`}>
+    <article className={classes}>
       {art && (
         <img
           className="catalog-card__art"

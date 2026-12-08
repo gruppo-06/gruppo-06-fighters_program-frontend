@@ -6,7 +6,7 @@
  * Per aggiungere una rotta: crea il componente in ./routes/ e aggiungi
  * una voce in `children` (e, se serve, un link in layout/AppLayout.jsx).
  */
-import { createBrowserRouter } from 'react-router-dom';
+import { Navigate, createBrowserRouter } from 'react-router-dom';
 import AppLayout from './layout/AppLayout.jsx';
 import RequireAuth from './RequireAuth.jsx';
 import Accesso from './routes/Accesso.jsx';
@@ -23,7 +23,6 @@ import Partita from './routes/Partita.jsx';
 import Pass from './routes/Pass.jsx';
 import Scambi from './routes/Scambi.jsx';
 import Sfide from './routes/Sfide.jsx';
-import Skin from './routes/Skin.jsx';
 import Trofei from './routes/Trofei.jsx';
 
 export const router = createBrowserRouter(
@@ -58,7 +57,8 @@ export const router = createBrowserRouter(
         // Home dell'area giocatore: riassunto di partite, collezione e mazzi
         { index: true, element: <Home /> },
         { path: 'negozio', element: <Negozio /> },
-        { path: 'skin', element: <Skin /> },
+        // Skins live in the /negozio Skin section: keep old /skin links working
+        { path: 'skin', element: <Navigate to="/negozio?sezione=skin" replace /> },
         { path: 'pass', element: <Pass /> },
         { path: 'collezione', element: <Collezione /> },
         { path: 'mazzi', element: <Mazzi /> },

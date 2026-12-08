@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CardDetail from '../../components/CardDetail.jsx';
+import CatalogCard from '../../components/CatalogCard.jsx';
 import Chip, { ChipSelect } from '../../components/Chip.jsx';
 import FighterCard from '../../components/FighterCard.jsx';
 import MeterStat from '../../components/MeterStat.jsx';
@@ -10,6 +11,8 @@ import SearchField from '../../components/SearchField.jsx';
 import Tag from '../../components/Tag.jsx';
 import { api } from '../../services/api.js';
 import { CLASSES, FACTIONS, RARITIES, toEffectCard, toFighter } from '../../services/cards.js';
+import { collectionCards } from './collectionCards.js';
+import { filterCollection } from './collectionFilters.js';
 import './Collezione.css';
 
 const ALL = '';
@@ -53,6 +56,7 @@ export default function Collezione() {
   const [faction, setFaction] = useState(ALL);
   const [rarity, setRarity] = useState(ALL);
   const [cardClass, setCardClass] = useState(ALL);
+  const [ownedOnly, setOwnedOnly] = useState(false);
   const [sort, setSort] = useState(ALL);
   const [selectedCode, setSelectedCode] = useState(null);
 
@@ -77,28 +81,22 @@ export default function Collezione() {
 
   const cards = useMemo(() => {
     if (!catalog || !collection) return [];
-    const copies = new Map(collection.map((item) => [item.code, item.quantity]));
-    return catalog.map((card) => {
-      const quantity = copies.get(card.code) ?? 0;
-      return { ...toFighter({ ...card, quantity }), owned: quantity > 0 };
-    });
+    return collectionCards(catalog, collection).map((card) => ({
+      ...toFighter(card),
+      owned: card.quantity > 0,
+    }));
   }, [catalog, collection]);
 
   const isLoading = (!catalog || !collection) && !loadError;
   const ownedCount = cards.filter((card) => card.owned).length;
 
-  const visibleCards = useMemo(() => {
-    const text = query.trim().toLowerCase();
-    return cards
-      .filter(
-        (card) =>
-          (!text || card.name.toLowerCase().includes(text)) &&
-          (!faction || card.faction === faction) &&
-          (!rarity || card.rarity === rarity) &&
-          (!cardClass || card.role === cardClass),
-      )
-      .sort(SORTERS[sort].compare);
-  }, [cards, query, faction, rarity, cardClass, sort]);
+  const visibleCards = useMemo(
+    () =>
+      filterCollection(cards, { query, faction, rarity, cardClass, ownedOnly }).sort(
+        SORTERS[sort].compare,
+      ),
+    [cards, query, faction, rarity, cardClass, ownedOnly, sort],
+  );
 
   const selectedCard = cards.find((card) => card.number === selectedCode) ?? null;
 
@@ -157,6 +155,9 @@ export default function Collezione() {
         </div>
 
         <div className="collection-filters__chips">
+          <Chip selected={ownedOnly} onClick={() => setOwnedOnly((value) => !value)}>
+            Possedute
+          </Chip>
           <ChipSelect label="Rarità" value={rarity} options={RARITY_OPTIONS} onChange={setRarity} />
           <ChipSelect
             label="Classe"
@@ -188,7 +189,7 @@ export default function Collezione() {
             {visibleCards.map((card) => (
               <li key={card.number} className="collection-cell">
                 <div className="collection-cell__card">
-                  <FighterCard fighter={card} owned={card.owned} />
+                  <CatalogCard fighter={card} owned={card.owned} />
                   <button
                     type="button"
                     className="collection-cell__open"

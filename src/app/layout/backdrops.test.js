@@ -14,6 +14,20 @@ test('every section of the player area has a backdrop that exists in public/', (
   }
 });
 
+test("the sections with new artwork use the designers' backgrounds", () => {
+  for (const section of [
+    '/',
+    '/negozio',
+    '/collezione',
+    '/sfide',
+    '/amici',
+    '/scambi',
+    '/trofei',
+  ]) {
+    assert.match(backdropFor(section), /^\/images\/backgrounds\//, section);
+  }
+});
+
 test('nested routes use the backdrop of their section', () => {
   assert.equal(backdropFor('/mazzi/12'), backdropFor('/mazzi'));
   assert.equal(backdropFor('/amici/sara'), backdropFor('/amici'));

@@ -17,6 +17,11 @@ const pages = {
   fazioni: 'fazioni.html',
   catalogo: 'catalogo.html',
   news: 'news.html',
+  // Articoli (uno per pagina; il nuovo va anche in cima alla griglia di news.html)
+  'news-manutenzione-programmata': 'news/manutenzione-programmata.html',
+  'news-deckbuilding-mazzo-equilibrato': 'news/deckbuilding-mazzo-equilibrato.html',
+  'news-cinque-confederazioni': 'news/cinque-confederazioni.html',
+  'news-lucca-comics-and-games': 'news/lucca-comics-and-games.html',
   faq: 'pagine-statiche/faq.html',
   contatti: 'pagine-statiche/contatti.html',
   privacy: 'pagine-statiche/privacy.html',

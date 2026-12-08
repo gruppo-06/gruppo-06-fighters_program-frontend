@@ -6,6 +6,7 @@
  * (opponent); `me` è il lato del giocatore corrente, scelto dal nickname.
  */
 import { modifiedStats } from '../app/routes/mazzi/deckRules.js';
+import { backendUrl } from './api.js';
 import { cardImageUrl, toFighter } from './cards.js';
 
 /** Punti vita iniziali delle partite registrate prima che il log li riportasse. */
@@ -102,6 +103,30 @@ function toCombatant(ownDeck, otherDeck, fighter, damage, ko, effectNames) {
   };
 }
 
+/** URL of an effect card illustration from its code (e.g. EF12). */
+function effectImageUrl(code) {
+  return backendUrl(`/api/effect-cards/${encodeURIComponent(code)}/image`);
+}
+
+/**
+ * Effetti entrati in gioco nel round (kind 'PLAYED'): di chi li ha giocati,
+ * la carta effetto, il fighter su cui agiscono e la loro illustrazione.
+ * La chiave distingue due carte effetto giocate nello stesso round: la stessa
+ * carta può essere giocata più volte, e ogni occorrenza riavvia l'animazione.
+ */
+function toPlayedEffects(turn, me) {
+  return (turn.effects ?? [])
+    .filter((effect) => effect.kind === 'PLAYED' && effect.effectCode)
+    .map((effect, index) => ({
+      side: effect.player === me ? 'me' : 'opponent',
+      code: effect.effectCode,
+      name: effect.effectName ?? effect.effectCode,
+      cardName: effect.cardName,
+      image: effectImageUrl(effect.effectCode),
+      key: `${turn.turnNumber}-${turn.roundNumber}-${index}`,
+    }));
+}
+
 /** Mazzo del replay pronto per la battaglia: nelle partite base le sottocarte non contano. */
 function prepareDeck(deck, mode, catalog, cards) {
   const withCatalogData = (deck ?? []).map((snapshot) => withCardDetails(snapshot, cards));
@@ -190,6 +215,7 @@ export function toBattle(replay, myNickname, subcardCatalog = [], cardCatalog = 
         effectNames,
       ),
       log: turn.narration,
+      playedEffects: toPlayedEffects(turn, me),
       state: {
         hp: {
           me: me === 'ONE' ? turn.healthOneAfter : turn.healthTwoAfter,

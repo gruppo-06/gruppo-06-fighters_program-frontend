@@ -436,6 +436,77 @@
   --tag-color: var(--color-rarity-epica);
 }
 
+/* ---------- Effect card played in the round ----------
+ * Entra con un mezzo giro e si assesta: resta visibile per tutto il round.
+ * La durata e l'attesa seguono il ritmo del round (--round), come le altre
+ * animazioni della partita.
+ */
+.combatant__played-effects {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: min(100%, 20rem);
+  padding: 0;
+  list-style: none;
+}
+
+.combatant__played-effect {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 20rem;
+  padding: var(--space-2);
+  background: var(--color-background-surface-sunken);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  animation: effect-card-in calc(var(--round, 2400ms) * 0.2) calc(var(--round, 2400ms) * 0.18) ease
+    both;
+}
+
+.combatant__played-effect-art {
+  flex: none;
+  width: 4.25rem;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: var(--color-background-placeholder);
+  border: 1px solid var(--color-border-default);
+}
+
+.combatant__played-effect-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.combatant__played-effect-label {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  line-height: var(--line-height-tight);
+  text-transform: uppercase;
+}
+
+.combatant__played-effect-name {
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.combatant__played-effect-target {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Avanzamento ---------- */
 .battle-progress {
   display: flex;
@@ -1182,6 +1253,14 @@ body:has(.result-backdrop) {
   }
 }
 
+/* The effect card enters from the side, rotating, and settles on the field */
+@keyframes effect-card-in {
+  from {
+    opacity: 0;
+    transform: perspective(30rem) rotateY(-70deg) scale(0.7);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .match *,
   .result-backdrop,
@@ -1425,6 +1504,11 @@ body:has(.result-backdrop) {
 @media (prefers-reduced-motion: reduce) {
   .combatant__motion,
   .combatant__react {
+    animation: none !important;
+  }
+
+  /* The effect card appears without animation */
+  .combatant__played-effect {
     animation: none !important;
   }
 }

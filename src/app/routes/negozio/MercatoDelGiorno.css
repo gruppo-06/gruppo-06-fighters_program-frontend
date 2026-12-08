@@ -1,34 +1,11 @@
+/* Contenuto dell'anteprima del Mercato del giorno (dentro Placeholder) */
 .market {
   display: grid;
   gap: var(--space-6);
-  padding: var(--space-6);
-  border: 1px dashed var(--color-border-strong);
-  background: var(--color-background-surface-sunken);
-}
-
-.market__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.market__badge {
-  display: inline-block;
-  margin-left: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-accent-link);
-  border-radius: var(--radius-sm);
-  color: var(--color-accent-link);
-  font-size: var(--font-size-xs);
-  letter-spacing: var(--letter-spacing-eyebrow);
-  vertical-align: middle;
 }
 
 .market__hint {
-  max-width: 40rem;
-  margin: var(--space-2) 0 0;
+  margin: 0;
   color: var(--color-text-secondary);
 }
 
@@ -71,9 +48,4 @@
 
 .market__footer .price {
   margin: 0;
-}
-
-.market__buy:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
 }

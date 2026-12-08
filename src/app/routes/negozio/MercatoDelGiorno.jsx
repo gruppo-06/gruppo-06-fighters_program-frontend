@@ -1,6 +1,7 @@
 /** Mercato del giorno (anteprima): carte singole a prezzo alto, uguali per tutti, cambiano a mezzanotte. */
 import { useEffect, useState } from 'react';
 import FighterCard from '../../../components/FighterCard.jsx';
+import Placeholder from '../../../components/Placeholder.jsx';
 import Price from '../../../components/Price.jsx';
 import { marketOffers, msUntilMidnight } from '../../../data/previewShop.js';
 import { api } from '../../../services/api.js';
@@ -42,45 +43,40 @@ export default function MercatoDelGiorno() {
     return () => clearInterval(timer);
   }, []);
 
+  // Non ancora nel backend: anteprima oscurata, come le altre sezioni "In arrivo"
   return (
-    <section className="market" aria-labelledby="market-title">
-      <header className="market__header">
-        <div>
-          <p className="eyebrow">Carte singole</p>
-          <h2 id="market-title" className="section-header__title">
-            Mercato del giorno <span className="market__badge">In arrivo</span>
-          </h2>
-          <p className="market__hint">
-            Ogni giorno 6 carte diverse, uguali per tutti i giocatori. Costano più dei pacchetti, ma
-            scegli tu cosa prendere.
-          </p>
-        </div>
+    <Placeholder
+      eyebrow="Carte singole"
+      title="Mercato del giorno"
+      description="Ogni giorno 6 carte diverse, uguali per tutti i giocatori. Costano più dei pacchetti, ma scegli tu cosa prendere."
+    >
+      <div className="market">
         <p className="market__countdown">
           <span>Nuove carte tra</span>
           <strong>{formatCountdown(remaining)}</strong>
         </p>
-      </header>
 
-      {offers === null ? (
-        <p className="market__hint">Caricamento del mercato…</p>
-      ) : (
-        <ul className="market__grid" role="list">
-          {offers.map(({ card, price }) => {
-            const isOwned = owned.has(card.code);
-            return (
-              <li key={card.code} className="market__offer">
-                <FighterCard fighter={toFighter(card)} />
-                <div className="market__footer">
-                  <Price amount={price} size="sm" />
-                  <button type="button" className="button button--secondary market__buy" disabled>
-                    {isOwned ? 'Già tua' : 'In arrivo'}
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </section>
+        {offers === null ? (
+          <p className="market__hint">Caricamento del mercato…</p>
+        ) : (
+          <ul className="market__grid" role="list">
+            {offers.map(({ card, price }) => {
+              const isOwned = owned.has(card.code);
+              return (
+                <li key={card.code} className="market__offer">
+                  <FighterCard fighter={toFighter(card)} />
+                  <div className="market__footer">
+                    <Price amount={price} size="sm" />
+                    <button type="button" className="button button--secondary market__buy" disabled>
+                      {isOwned ? 'Già tua' : 'In arrivo'}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </Placeholder>
   );
 }

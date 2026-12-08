@@ -196,6 +196,11 @@
   gap: var(--space-6);
 }
 
+/* Le carte si stringono con la colonna (nelle anteprime "In arrivo" lo spazio è minore) */
+.shop-catalog__grid > li {
+  min-width: 0;
+}
+
 @media (min-width: 48rem) {
   .shop-catalog__grid {
     grid-template-columns: repeat(2, 1fr);
@@ -229,11 +234,6 @@
   .shop-catalog__grid {
     grid-template-columns: repeat(3, 1fr);
   }
-}
-
-.shop-note {
-  margin: 0 0 var(--space-6);
-  color: var(--color-text-secondary);
 }
 
 @media (min-width: 64rem) {

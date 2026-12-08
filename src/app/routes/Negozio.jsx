@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
 import PackCard, { PackContents } from '../../components/PackCard.jsx';
+import Placeholder from '../../components/Placeholder.jsx';
 import Price from '../../components/Price.jsx';
 import { ApiError, api } from '../../services/api.js';
 import { toFighter } from '../../services/cards.js';
@@ -250,13 +251,12 @@ export default function Negozio() {
         </ul>
       </section>
 
-      <section className="shop-catalog" aria-labelledby="faction-title">
-        <header className="section-header">
-          <p className="eyebrow">In arrivo</p>
-          <h2 id="faction-title" className="section-header__title">
-            Pacchetti di fazione
-          </h2>
-        </header>
+      {/* Pacchetti non ancora nel backend: anteprime oscurate, come le altre sezioni "In arrivo" */}
+      <Placeholder
+        eyebrow="Pacchetti"
+        title="Pacchetti di fazione"
+        description="Pacchetti dedicati a una sola confederazione, per completare più in fretta la tua fazione preferita."
+      >
         <ul className="shop-catalog__grid shop-catalog__grid--wide" role="list">
           {FACTION_PACKS.map((pack) => (
             <li key={pack.id}>
@@ -264,19 +264,13 @@ export default function Negozio() {
             </li>
           ))}
         </ul>
-      </section>
+      </Placeholder>
 
-      <section className="shop-catalog" aria-labelledby="rarity-title">
-        <header className="section-header">
-          <p className="eyebrow">In arrivo</p>
-          <h2 id="rarity-title" className="section-header__title">
-            Vittoria e pacchetti per rarità
-          </h2>
-        </header>
-        <p className="shop-note">
-          Ogni carta si possiede una sola volta: se in un pacchetto trovi una carta che hai già,
-          diventa crediti (10 Comune · 25 Rara · 60 Epica · 150 Leggendaria).
-        </p>
+      <Placeholder
+        eyebrow="Pacchetti"
+        title="Vittoria e pacchetti per rarità"
+        description="Ogni carta si possiede una sola volta: se in un pacchetto trovi una carta che hai già, diventa crediti (10 Comune · 25 Rara · 60 Epica · 150 Leggendaria)."
+      >
         <ul className="shop-catalog__grid shop-catalog__grid--wide" role="list">
           {[VICTORY_PACK, ...RARITY_PACKS].map((pack) => (
             <li key={pack.id}>
@@ -284,7 +278,7 @@ export default function Negozio() {
             </li>
           ))}
         </ul>
-      </section>
+      </Placeholder>
 
       <MercatoDelGiorno />
 

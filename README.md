@@ -216,7 +216,7 @@ docker build --build-arg VITE_API_URL=http://localhost:8080/api -t fighters-fron
 Sotto `/app` la SPA usa URL "puliti": la config di nginx serve `app.html` per
 `/app` e per ogni rotta `/app/*` priva di estensione, così un refresh su
 `/app/collezione` continua a funzionare. Le pagine pubbliche hanno URL amichevoli
-(`/regolamento` serve `regolamento.html`) e il 404 è gestito da `404.html`.
+(`/gioco` serve `gioco.html`) e il 404 è gestito da `404.html`.
 
 Il repository dell'infrastruttura esegue questa immagine con il resto del gioco
 tramite `docker compose` (il servizio espone la porta `80`).

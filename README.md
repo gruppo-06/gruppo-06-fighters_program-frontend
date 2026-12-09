@@ -191,3 +191,32 @@ fix: correggi overflow della navbar su mobile
 style: aggiorna i colori delle carte leggendarie
 docs: spiega come aggiungere una rotta
 ```
+
+## Immagine Docker (frontend)
+
+Il frontend può essere impacchettato come immagine Docker servita da nginx:
+
+```bash
+docker build -t fighters-frontend .
+# oppure, se usi Podman:
+podman build -t fighters-frontend .
+```
+
+L'immagine ha due stage: il primo compila il frontend con Vite a partire da
+`node:24-alpine`, il secondo copia `dist/` in nginx e serve il contenuto sulla
+porta `80`. L'URL del backend si imposta in fase di build tramite l'argomento
+`VITE_API_URL` (default `http://localhost:8080/api`); deve essere un URL
+**assoluto**, perché viene iniettato nel codice sorgente da Vite al momento della
+build. Puoi passarlo con `--build-arg`:
+
+```bash
+docker build --build-arg VITE_API_URL=http://localhost:8080/api -t fighters-frontend .
+```
+
+Sotto `/app` la SPA usa URL "puliti": la config di nginx serve `app.html` per
+`/app` e per ogni rotta `/app/*` priva di estensione, così un refresh su
+`/app/collezione` continua a funzionare. Le pagine pubbliche hanno URL amichevoli
+(`/gioco` serve `gioco.html`) e il 404 è gestito da `404.html`.
+
+Il repository dell'infrastruttura esegue questa immagine con il resto del gioco
+tramite `docker compose` (il servizio espone la porta `80`).

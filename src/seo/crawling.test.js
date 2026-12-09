@@ -24,7 +24,10 @@ test('the url of a page is its output path, the home being the root', () => {
 
 test('noindex pages and pages whose canonical points elsewhere stay out of the sitemap', () => {
   const head = (extra) => `<html><head>${extra}</head><body></body></html>`;
-  assert.equal(sitemapEntry(SITE, '404.html', head('<meta name="robots" content="noindex" />')), null);
+  assert.equal(
+    sitemapEntry(SITE, '404.html', head('<meta name="robots" content="noindex" />')),
+    null,
+  );
   assert.equal(
     sitemapEntry(SITE, 'app.html', head('<meta name="robots" content="noindex, nofollow" />')),
     null,
@@ -34,7 +37,12 @@ test('noindex pages and pages whose canonical points elsewhere stay out of the s
     null,
   );
   assert.deepEqual(
-    sitemapEntry(SITE, 'gioco.html', head(`<link rel="canonical" href="${SITE}/gioco.html" />`), '2026-12-05'),
+    sitemapEntry(
+      SITE,
+      'gioco.html',
+      head(`<link rel="canonical" href="${SITE}/gioco.html" />`),
+      '2026-12-05',
+    ),
     { loc: `${SITE}/gioco.html`, lastmod: '2026-12-05' },
   );
 });
@@ -56,7 +64,13 @@ test('special characters in urls are escaped', () => {
 
 test('robots.txt blocks the player area and points to the sitemap', () => {
   const robots = buildRobots(SITE);
-  for (const rule of ['Disallow: /app$', 'Disallow: /app/', 'Disallow: /app?', 'Disallow: /app.html$', 'Disallow: /app.html?']) {
+  for (const rule of [
+    'Disallow: /app$',
+    'Disallow: /app/',
+    'Disallow: /app?',
+    'Disallow: /app.html$',
+    'Disallow: /app.html?',
+  ]) {
     assert.ok(robots.includes(rule), rule);
   }
   assert.match(robots, /^User-agent: \*\nAllow: \//);

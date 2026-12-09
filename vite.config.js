@@ -1,7 +1,10 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { buildRobots, buildSitemap, sitemapEntry, siteUrlFrom } from './src/seo/crawling.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
@@ -32,6 +35,63 @@ const pages = {
   app: 'app.html',
 };
 
+const PLACEHOLDER_SITES = ['https://www.example.com', 'https://example.com'];
+
+function lastModified(file) {
+  try {
+    const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', file], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return date || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Generates /sitemap.xml and /robots.txt for the production domain (SITE_URL), listing only the
+ * indexable public pages above, and rewrites the placeholder domain of the canonical and og: tags.
+ */
+function crawlingFiles() {
+  const site = siteUrlFrom(process.env);
+  const withSite = (html) =>
+    PLACEHOLDER_SITES.reduce((text, from) => text.replaceAll(from, site), html);
+  const files = () => ({
+    'sitemap.xml': buildSitemap(
+      Object.values(pages)
+        .map((file) =>
+          sitemapEntry(
+            site,
+            file,
+            withSite(readFileSync(resolve(root, file), 'utf8')),
+            lastModified(file),
+          ),
+        )
+        .filter(Boolean),
+    ),
+    'robots.txt': buildRobots(site),
+  });
+  return {
+    name: 'crawling-files',
+    transformIndexHtml: { order: 'pre', handler: withSite },
+    generateBundle() {
+      for (const [fileName, source] of Object.entries(files())) {
+        this.emitFile({ type: 'asset', fileName, source });
+      }
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const body = files()[req.url?.split('?')[0].slice(1)];
+        if (!body) return next();
+        res.setHeader('Content-Type', req.url.includes('xml') ? 'application/xml' : 'text/plain');
+        res.end(body);
+      });
+    },
+  };
+}
+
 /**
  * La SPA vive sotto /app/* ma il file fisico è app.html.
  * In dev e in preview riscriviamo /app e /app/qualsiasi-cosa verso app.html,
@@ -58,7 +118,7 @@ function spaFallback() {
 }
 
 export default defineConfig({
-  plugins: [react(), spaFallback()],
+  plugins: [react(), spaFallback(), crawlingFiles()],
   build: {
     rollupOptions: {
       input: Object.fromEntries(

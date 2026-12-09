@@ -7,6 +7,9 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 ARG VITE_API_URL=http://localhost:8080/api
 ENV VITE_API_URL=$VITE_API_URL
 
+ARG SITE_URL
+ENV SITE_URL=$SITE_URL
+
 COPY . .
 RUN npm run build
 

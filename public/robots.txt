@@ -1,9 +1,0 @@
-User-agent: *
-Allow: /
-
-# L'area giocatore non va indicizzata
-Disallow: /app
-Disallow: /app.html
-
-# Replace the example domain with the real one at release
-Sitemap: https://www.example.com/sitemap.xml
